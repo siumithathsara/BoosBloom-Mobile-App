@@ -1,5 +1,6 @@
 import "../global.css"
 import { View, Text } from "react-native"
+import "@/service/firebase"
 
 export default function Index() {
   return (
