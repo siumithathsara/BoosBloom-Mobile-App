@@ -1,5 +1,7 @@
 import { Text, TouchableOpacity, View } from "react-native"
+import { useRouter } from "expo-router"
 import { useColorScheme } from "nativewind"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useAuth } from "@/hooks/useAuth"
 import { logout } from "@/service/auth.service"
 
@@ -11,15 +13,27 @@ const options = [
 
 export default function Profile() {
   const { user } = useAuth()
+  const router = useRouter()
+  const insets = useSafeAreaInsets()
   const { colorScheme, setColorScheme } = useColorScheme()
 
   return (
-    <View className="flex-1 bg-bg p-6 pt-16">
+    <View
+      className="flex-1 bg-bg px-6"
+      style={{ paddingTop: insets.top + 12 }}
+    >
+      <TouchableOpacity
+        onPress={() => router.back()}
+        className="mb-4 h-11 justify-center self-start"
+      >
+        <Text className="font-bold text-primary">← Back</Text>
+      </TouchableOpacity>
+
       <Text className="text-3xl font-bold text-ink">{user?.displayName}</Text>
       <Text className="mb-8 text-muted">{user?.email}</Text>
 
       <Text className="mb-2 font-bold text-ink">Theme</Text>
-      <View className="mb-8 flex-row gap-2">
+      <View className="mb-2 flex-row gap-2">
         {options.map((o) => (
           <TouchableOpacity
             key={o.value}
