@@ -1,5 +1,7 @@
 import { View, Text, TouchableOpacity } from "react-native"
 import { useColorScheme } from "nativewind"
+import { addXp } from "@/utils/xp"
+console.log(addXp(1, 90, 30))
 
 export default function Index() {
   const { colorScheme, toggleColorScheme } = useColorScheme()
