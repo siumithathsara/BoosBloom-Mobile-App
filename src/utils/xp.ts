@@ -55,3 +55,10 @@ export const updateStreak = (last: string, today: string, streak: number) => {
   if (diff === 1) return streak + 1
   return 1
 }
+
+// ---------- Daily Target ----------
+export const dailyTarget = (remainingHp: number, dueDate: string) => {
+  const diff = dayDiff(todayStr(), dueDate)
+  const daysLeft = Math.max(diff, 1)
+  return Math.ceil(remainingHp / daysLeft)
+}
