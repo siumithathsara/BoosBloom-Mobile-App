@@ -1,24 +1,17 @@
-import { View, Text, TouchableOpacity } from "react-native"
-import { useColorScheme } from "nativewind"
-import { addXp } from "@/utils/xp"
-console.log(addXp(1, 90, 30))
+import { ActivityIndicator, View } from "react-native"
+import { Redirect } from "expo-router"
+import { useAuth } from "@/hooks/useAuth"
 
 export default function Index() {
-  const { colorScheme, toggleColorScheme } = useColorScheme()
+  const { user, initializing } = useAuth()
 
-  return (
-    <View className="flex-1 items-center justify-center gap-4 bg-bg">
-      <View className="rounded-2xl border border-line bg-card p-6">
-        <Text className="text-2xl font-bold text-ink">Hello BossBloom</Text>
-        <Text className="text-muted">Mode: {colorScheme}</Text>
+  if (initializing) {
+    return (
+      <View className="flex-1 items-center justify-center bg-bg">
+        <ActivityIndicator size="large" color="#10B981" />
       </View>
+    )
+  }
 
-      <TouchableOpacity
-        onPress={toggleColorScheme}
-        className="rounded-xl bg-primary px-6 py-3"
-      >
-        <Text className="font-bold text-white">Toggle theme</Text>
-      </TouchableOpacity>
-    </View>
-  )
+  return <Redirect href={user ? "/home" : "/login"} />
 }
