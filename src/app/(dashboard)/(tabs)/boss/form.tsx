@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+
 import {
   Alert,
   KeyboardAvoidingView,
@@ -16,7 +17,14 @@ import { useAuth } from "@/hooks/useAuth"
 import { useLoader } from "@/hooks/useLoader"
 import { createBoss, getBoss, updateBoss } from "@/service/boss.service"
 import { Boss } from "@/types"
-import { dateStr } from "@/utils/xp"
+import { dailyTarget, dateStr, formatMinutes } from "@/utils/xp"
+
+const presets = [
+  { label: "Small task", hours: 2 },
+  { label: "Assignment", hours: 6 },
+  { label: "Project", hours: 15 },
+  { label: "Exam", hours: 20 }
+]
 
 export default function BossForm() {
   const { id } = useLocalSearchParams<{ id?: string }>()
@@ -29,25 +37,28 @@ export default function BossForm() {
   const [title, setTitle] = useState("")
   const [dueDate, setDueDate] = useState("")
   const [hours, setHours] = useState("")
+  const hoursNum = Number(hours)
+  const perDay =
+    hoursNum > 0 && dueDate ? dailyTarget(hoursNum * 60, dueDate) : 0
 
   useEffect(() => {
     if (!id || !user) return
-    ;(async () => {
-      try {
-        showLoader()
-        const boss = await getBoss(user.uid, id)
-        if (boss) {
-          setExisting(boss)
-          setTitle(boss.title)
-          setDueDate(boss.dueDate)
-          setHours(String(boss.maxHp / 60))
+      ; (async () => {
+        try {
+          showLoader()
+          const boss = await getBoss(user.uid, id)
+          if (boss) {
+            setExisting(boss)
+            setTitle(boss.title)
+            setDueDate(boss.dueDate)
+            setHours(String(boss.maxHp / 60))
+          }
+        } catch {
+          Alert.alert("Error", "Couldn't load the boss.")
+        } finally {
+          hideLoader()
         }
-      } catch {
-        Alert.alert("Error", "Couldn't load the boss.")
-      } finally {
-        hideLoader()
-      }
-    })()
+      })()
   }, [id, user])
 
   const pickDate = () => {
@@ -125,19 +136,41 @@ export default function BossForm() {
           </Text>
         </TouchableOpacity>
 
-        <Text className="mb-1 text-ink">Study hours needed</Text>
+               <Text className="mb-1 text-ink">How long will it take? (hours)</Text>
+        <View className="mb-2 flex-row flex-wrap gap-2">
+          {presets.map((p) => (
+            <TouchableOpacity
+              key={p.label}
+              onPress={() => setHours(String(p.hours))}
+              className={`h-11 justify-center rounded-xl border px-4 ${
+                hoursNum === p.hours
+                  ? "border-primary bg-primary"
+                  : "border-line bg-card"
+              }`}
+            >
+              <Text
+                className={
+                  hoursNum === p.hours ? "font-bold text-white" : "text-ink"
+                }
+              >
+                {p.label} · {p.hours}h
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
         <TextInput
           className="mb-1 rounded-xl border border-line bg-card px-4 py-3 text-ink"
-          placeholder="e.g. 10"
+          placeholder="Or type your own, e.g. 10"
           placeholderTextColor="#94A3B8"
           keyboardType="numeric"
           value={hours}
           onChangeText={setHours}
         />
         <Text className="mb-6 text-muted">
-          This becomes the boss's HP. Each focused minute deals 1 damage.
+          {perDay
+            ? `About ${formatMinutes(perDay)} per day until the due date. Your best guess is fine, you can edit it later.`
+            : "Your best guess is fine. You can edit it later."}
         </Text>
-
         <TouchableOpacity
           onPress={handleSave}
           className="items-center rounded-xl bg-primary py-4"
