@@ -1,13 +1,14 @@
 import {
   addDoc,
   collection,
-  deleteDoc,
   doc,
   getDoc,
   getDocs,
   orderBy,
   query,
-  updateDoc
+  updateDoc,
+  where,
+  writeBatch
 } from "firebase/firestore"
 import { db } from "./firebase"
 import { Boss } from "@/types"
@@ -56,5 +57,12 @@ export const updateBoss = (
   return updateDoc(bossDoc(uid, boss.id), { title, dueDate, maxHp, hp })
 }
 
-export const deleteBoss = (uid: string, id: string) =>
-  deleteDoc(bossDoc(uid, id))
+export const deleteBoss = async (uid: string, id: string) => {
+  const quests = await getDocs(
+    query(collection(db, "users", uid, "quests"), where("bossId", "==", id))
+  )
+  const batch = writeBatch(db)
+  quests.docs.forEach((d) => batch.delete(d.ref))
+  batch.delete(bossDoc(uid, id))
+  await batch.commit()
+}

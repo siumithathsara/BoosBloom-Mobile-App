@@ -40,7 +40,7 @@ export default function BossList() {
   )
 
   const confirmDelete = (boss: Boss) => {
-    Alert.alert("Delete boss?", `"${boss.title}" will be removed.`, [
+    Alert.alert("Delete boss?", `"${boss.title}" and its quests will be removed.`, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Delete",
@@ -98,6 +98,12 @@ export default function BossList() {
           renderItem={({ item }) => (
             <BossCard
               boss={item}
+              onOpen={() =>
+                router.push({
+                  pathname: "/boss/[id]",
+                  params: { id: item.id }
+                } as any)
+              }
               onEdit={() =>
                 router.push({
                   pathname: "/boss/form",
