@@ -62,3 +62,19 @@ export const dailyTarget = (remainingHp: number, dueDate: string) => {
   const daysLeft = Math.max(diff, 1)
   return Math.ceil(remainingHp / daysLeft)
 }
+// ---------- Helpers ----------
+export const dateStr = (d: Date) => {
+  const m = String(d.getMonth() + 1).padStart(2, "0")
+  const day = String(d.getDate()).padStart(2, "0")
+  return `${d.getFullYear()}-${m}-${day}`
+}
+
+export const daysLeft = (dueDate: string) => dayDiff(todayStr(), dueDate)
+
+export const formatMinutes = (m: number) => {
+  const h = Math.floor(m / 60)
+  const r = m % 60
+  if (h && r) return `${h}h ${r}m`
+  if (h) return `${h}h`
+  return `${r}m`
+}

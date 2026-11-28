@@ -1,0 +1,60 @@
+import {
+  addDoc,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  orderBy,
+  query,
+  updateDoc
+} from "firebase/firestore"
+import { db } from "./firebase"
+import { Boss } from "@/types"
+import { bossMaxHp } from "@/utils/xp"
+
+const bossesRef = (uid: string) => collection(db, "users", uid, "bosses")
+const bossDoc = (uid: string, id: string) => doc(db, "users", uid, "bosses", id)
+
+export const getBosses = async (uid: string) => {
+  const snap = await getDocs(query(bossesRef(uid), orderBy("dueDate", "asc")))
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Boss)
+}
+
+export const getBoss = async (uid: string, id: string) => {
+  const snap = await getDoc(bossDoc(uid, id))
+  return snap.exists() ? ({ id: snap.id, ...snap.data() } as Boss) : null
+}
+
+export const createBoss = (
+  uid: string,
+  title: string,
+  dueDate: string,
+  hours: number
+) => {
+  const maxHp = bossMaxHp(hours)
+  return addDoc(bossesRef(uid), {
+    title,
+    dueDate,
+    maxHp,
+    hp: maxHp,
+    status: "active",
+    createdAt: new Date().toISOString()
+  })
+}
+
+export const updateBoss = (
+  uid: string,
+  boss: Boss,
+  title: string,
+  dueDate: string,
+  hours: number
+) => {
+  const maxHp = bossMaxHp(hours)
+  const done = boss.maxHp - boss.hp 
+  const hp = Math.max(maxHp - done, 0)
+  return updateDoc(bossDoc(uid, boss.id), { title, dueDate, maxHp, hp })
+}
+
+export const deleteBoss = (uid: string, id: string) =>
+  deleteDoc(bossDoc(uid, id))

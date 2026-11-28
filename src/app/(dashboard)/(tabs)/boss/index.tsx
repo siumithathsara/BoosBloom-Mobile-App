@@ -1,5 +1,114 @@
-import ScreenPlaceholder from "@/components/ScreenPlaceholder"
+import { useCallback, useState } from "react"
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Text,
+  TouchableOpacity,
+  View
+} from "react-native"
+import { useFocusEffect, useRouter } from "expo-router"
+import { useAuth } from "@/hooks/useAuth"
+import { deleteBoss, getBosses } from "@/service/boss.service"
+import { Boss } from "@/types"
+import ScreenHeader from "@/components/ScreenHeader"
+import BossCard from "@/components/BossCard"
 
 export default function BossList() {
-  return <ScreenPlaceholder title="Bosses" />
+  const { user } = useAuth()
+  const router = useRouter()
+  const [bosses, setBosses] = useState<Boss[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+
+  const load = useCallback(async () => {
+    if (!user) return
+    try {
+      setError("")
+      setBosses(await getBosses(user.uid))
+    } catch {
+      setError("Couldn't load your bosses.")
+    } finally {
+      setLoading(false)
+    }
+  }, [user])
+
+  useFocusEffect(
+    useCallback(() => {
+      load()
+    }, [load])
+  )
+
+  const confirmDelete = (boss: Boss) => {
+    Alert.alert("Delete boss?", `"${boss.title}" will be removed.`, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Delete",
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteBoss(user!.uid, boss.id)
+            setBosses((prev) => prev.filter((b) => b.id !== boss.id))
+          } catch {
+            Alert.alert("Error", "Couldn't delete the boss.")
+          }
+        }
+      }
+    ])
+  }
+
+  return (
+    <View className="flex-1 bg-bg">
+      <ScreenHeader
+        title="Bosses"
+        subtitle="Every deadline is a boss. Study to defeat it."
+      />
+
+      <View className="px-5 pb-3">
+        <TouchableOpacity
+          onPress={() => router.push("/boss/form" as any)}
+          className="items-center rounded-xl bg-primary py-4"
+        >
+          <Text className="font-bold text-white">New boss</Text>
+        </TouchableOpacity>
+      </View>
+
+      {loading ? (
+        <ActivityIndicator className="mt-10" size="large" color="#10B981" />
+      ) : error ? (
+        <View className="items-center px-5 pt-10">
+          <Text className="mb-3 text-muted">{error}</Text>
+          <TouchableOpacity
+            onPress={load}
+            className="h-11 justify-center rounded-xl border border-line px-6"
+          >
+            <Text className="font-bold text-ink">Try again</Text>
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <FlatList
+          data={bosses}
+          keyExtractor={(b) => b.id}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24 }}
+          ListEmptyComponent={
+            <Text className="mt-10 text-center text-muted">
+              No bosses yet. Add your first assignment or exam!
+            </Text>
+          }
+          renderItem={({ item }) => (
+            <BossCard
+              boss={item}
+              onEdit={() =>
+                router.push({
+                  pathname: "/boss/form",
+                  params: { id: item.id }
+                } as any)
+              }
+              onDelete={() => confirmDelete(item)}
+            />
+          )}
+        />
+      )}
+    </View>
+  )
 }
