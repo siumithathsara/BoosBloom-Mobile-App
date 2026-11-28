@@ -13,6 +13,8 @@ import { Link } from "expo-router"
 import { register } from "@/service/auth.service"
 import { useLoader } from "@/hooks/useLoader"
 import { authErrorMessage } from "@/utils/authError"
+import Logo from "@/components/Logo"
+import PasswordInput from "@/components/PasswordInput"
 
 export default function Register() {
   const [name, setName] = useState("")
@@ -51,7 +53,12 @@ export default function Register() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24 }}
       >
-        <Text className="mb-8 text-3xl font-bold text-ink">Create account</Text>
+        <View className="mb-6">
+          <Logo size={72} showName={false} />
+          <Text className="mt-3 text-center text-3xl font-bold text-ink">
+            Create account
+          </Text>
+        </View>
 
         <Text className="mb-1 text-ink">Name</Text>
         <TextInput
@@ -74,36 +81,32 @@ export default function Register() {
         />
 
         <Text className="mb-1 text-ink">Password</Text>
-        <TextInput
-          className={input}
+        <PasswordInput
           placeholder="At least 6 characters"
-          placeholderTextColor="#94A3B8"
-          secureTextEntry
           value={password}
           onChangeText={setPassword}
         />
 
         <Text className="mb-1 text-ink">Confirm password</Text>
-        <TextInput
-          className="mb-6 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+        <PasswordInput
           placeholder="Repeat password"
-          placeholderTextColor="#94A3B8"
-          secureTextEntry
           value={confirm}
           onChangeText={setConfirm}
         />
 
         <TouchableOpacity
           onPress={handleRegister}
-          className="items-center rounded-xl bg-primary py-4"
+          className="mt-2 items-center rounded-xl bg-primary py-4"
         >
           <Text className="text-base font-bold text-white">Register</Text>
         </TouchableOpacity>
 
-        <View className="mt-6 flex-row justify-center">
+        <View className="mt-6 flex-row items-center justify-center">
           <Text className="text-muted">Already have an account? </Text>
-          <Link href="/login" className="font-bold text-primary">
-            Login
+          <Link href="/login" asChild>
+            <TouchableOpacity>
+              <Text className="font-bold text-primary">Login</Text>
+            </TouchableOpacity>
           </Link>
         </View>
       </ScrollView>
