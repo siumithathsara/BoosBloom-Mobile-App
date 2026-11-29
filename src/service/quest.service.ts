@@ -26,6 +26,13 @@ export const getQuests = async (uid: string, bossId: string) => {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 }
 
+export const getOpenQuests = async (uid: string) => {
+  const snap = await getDocs(
+    query(questsRef(uid), where("isComplete", "==", false))
+  )
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Quest)
+}
+
 export const getQuest = async (uid: string, id: string) => {
   const snap = await getDoc(questDoc(uid, id))
   return snap.exists() ? ({ id: snap.id, ...snap.data() } as Quest) : null
