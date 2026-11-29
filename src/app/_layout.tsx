@@ -6,6 +6,7 @@ import { useColorScheme } from "nativewind"
 import { themes } from "@/constants/theme"
 import { LoaderProvider } from "@/context/LoaderContext"
 import { AuthProvider } from "@/context/AuthContext"
+import { GameProvider } from "@/context/GameContext"
 
 export default function RootLayout() {
   const { colorScheme } = useColorScheme()
@@ -15,7 +16,9 @@ export default function RootLayout() {
       <View style={themes[colorScheme ?? "light"]} className="flex-1 bg-bg">
         <LoaderProvider>
           <AuthProvider>
-            <Slot />
+            <GameProvider>
+              <Slot />
+            </GameProvider>
           </AuthProvider>
         </LoaderProvider>
       </View>

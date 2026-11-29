@@ -78,3 +78,15 @@ export const formatMinutes = (m: number) => {
   if (h) return `${h}h`
   return `${r}m`
 }
+// ---------- Display helpers ----------
+export const levelTitle = (level: number) => {
+  if (level >= 10) return "Master"
+  if (level >= 5) return "Scholar"
+  if (level >= 3) return "Apprentice"
+  return "Novice"
+}
+
+export const currentStreak = (last: string, streak: number) => {
+  if (!last) return 0
+  return dayDiff(last, todayStr()) <= 1 ? streak : 0
+}
