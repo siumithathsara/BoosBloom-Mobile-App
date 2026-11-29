@@ -37,7 +37,7 @@ export interface Tree {
   type: "round" | "pine" | "bloom"
   status: "grown" | "withered"
   minutes: number
-  row: number | null
-  col: number | null
+  x: number | null
+  y: number | null
   createdAt: string
 }

@@ -19,11 +19,11 @@ export const getTrees = async (uid: string) => {
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 }
 
-export const placeTree = (uid: string, id: string, row: number, col: number) =>
-  updateDoc(treeDoc(uid, id), { row, col })
+export const placeTree = (uid: string, id: string, x: number, y: number) =>
+  updateDoc(treeDoc(uid, id), { x, y })
 
 export const unplaceTree = (uid: string, id: string) =>
-  updateDoc(treeDoc(uid, id), { row: null, col: null })
+  updateDoc(treeDoc(uid, id), { x: null, y: null })
 
 export const deleteTree = (uid: string, id: string) =>
   deleteDoc(treeDoc(uid, id))
