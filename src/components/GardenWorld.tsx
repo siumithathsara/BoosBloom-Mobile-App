@@ -26,25 +26,31 @@ import { Tree as TreeData } from "@/types"
 import { TreeKind } from "@/components/Tree"
 import TreeSprite from "@/components/TreeSprite"
 import { DECOR, DecorKind, FENCES, FenceStyle, isDecor } from "@/constants/shop"
+import { boundsFor, layoutFor } from "@/constants/garden"
 
 export const WORLD_W = 1000
 export const WORLD_H = 1300
 const TREE_BASE = 130
 
+const DEPTH_MIN = 0.43
+const DEPTH_MAX = 0.86
 
-export const BOUNDS = { minX: 0.14, maxX: 0.86, minY: 0.43, maxY: 0.86 }
-
-export const clampPos = (x: number, y: number) => ({
-  x: Math.min(Math.max(x, BOUNDS.minX), BOUNDS.maxX),
-  y: Math.min(Math.max(y, BOUNDS.minY), BOUNDS.maxY)
-})
+export const clampPos = (x: number, y: number, level?: number) => {
+  const b = boundsFor(level)
+  return {
+    x: Math.min(Math.max(x, b.minX), b.maxX),
+    y: Math.min(Math.max(y, b.minY), b.maxY)
+  }
+}
 
 export const treeKind = (t: TreeData): TreeKind | DecorKind =>
   t.status === "withered" ? "wilt" : t.type === "round" ? "big" : t.type
 
 const treeSize = (t: TreeData) => {
-  const depth =
-    ((t.y ?? BOUNDS.minY) - BOUNDS.minY) / (BOUNDS.maxY - BOUNDS.minY)
+  const depth = Math.min(
+    Math.max(((t.y ?? DEPTH_MIN) - DEPTH_MIN) / (DEPTH_MAX - DEPTH_MIN), 0),
+    1
+  )
   return (
     TREE_BASE *
     (isDecor(t.type) ? DECOR[t.type].scale : 1) *
@@ -57,7 +63,6 @@ const clamp = (v: number, lo: number, hi: number) => {
   return Math.min(Math.max(v, lo), hi)
 }
 
-// ---------- time ----------
 const hourNow = () => {
   const d = new Date()
   return d.getHours() + d.getMinutes() / 60
@@ -106,23 +111,33 @@ const tintFor = (h: number) => {
   return null
 }
 
-// ---------- data ----------
+
 const stars = [[80,40],[200,90],[330,30],[450,110],[560,50],[690,95],[800,35],[930,80],[150,170],[380,190],[610,170],[860,160],[510,230],[260,250]]
 const patches = [[60,450,70,26],[950,430,60,22],[80,800,60,40],[930,900,55,40],[60,1150,70,40],[940,1200,60,35],[250,1240,100,35],[760,1250,110,35],[500,400,120,20],[250,380,90,18],[780,390,90,18]]
 const flowers: [number, number, string][] = [[40,600,"#FF8FB1"],[70,700,"#FFFFFF"],[930,640,"#FFD166"],[960,760,"#FF8FB1"],[45,980,"#FFD166"],[955,1050,"#FFFFFF"],[300,1220,"#FF8FB1"],[700,1230,"#FFD166"],[180,420,"#FFFFFF"],[820,410,"#FF8FB1"]]
 const treeline = Array.from({ length: 14 }).map((_, i) => [i * 76 + 20, 350, 22 + (i % 3) * 5])
-const backPosts = Array.from({ length: 13 }).map((_, i) => 110 + i * 65)
-const sidePosts = Array.from({ length: 9 }).map((_, i) => 520 + i * 80)
 
-// ---------- background ----------
+
 const Background = memo(function Background({
   hour,
-  fence
+  fence,
+  level
 }: {
   hour: number
   fence: FenceStyle
+  level: number
 }) {
   const { wood: WOOD, rail: RAIL, cap: CAP } = FENCES[fence]
+  const { L, R, T, B } = layoutFor(level)
+
+  const nBack = Math.max(1, Math.round((R - L) / 65))
+  const backPosts = Array.from({ length: nBack + 1 }).map(
+    (_, i) => L + (i * (R - L)) / nBack
+  )
+  const nSide = Math.floor((B - T) / 80)
+  const sidePosts = Array.from({ length: nSide + 1 }).map((_, i) => T + i * 80)
+  const stripes: number[] = []
+  for (let y = T + 60; y < B - 60; y += 62) stripes.push(y)
 
   const sky = skyAt(hour)
   const night = hour < 5.5 || hour >= 19.5
@@ -186,37 +201,51 @@ const Background = memo(function Background({
       <Ellipse cx={500} cy={1215} rx={22} ry={9} fill="#D4B484" />
       <Ellipse cx={505} cy={1268} rx={26} ry={10} fill="#D4B484" />
 
-      <Rect x={110} y={520} width={780} height={640} rx={26} fill="#8A5A35" />
-      <Rect x={126} y={536} width={748} height={608} rx={18} fill="#A9744A" />
-      {Array.from({ length: 9 }).map((_, i) => (
-        <Rect key={i} x={140} y={580 + i * 62} width={720} height={4} rx={2} fill="#9A6741" opacity={0.6} />
+      <Rect x={L} y={T} width={R - L} height={B - T} rx={26} fill="#8A5A35" />
+      <Rect x={L + 16} y={T + 16} width={R - L - 32} height={B - T - 32} rx={18} fill="#A9744A" />
+      {stripes.map((y) => (
+        <Rect key={y} x={L + 30} y={y} width={R - L - 60} height={4} rx={2} fill="#9A6741" opacity={0.6} />
       ))}
 
-      <Rect x={104} y={488} width={792} height={9} rx={3} fill={RAIL} />
-      <Rect x={104} y={510} width={792} height={9} rx={3} fill={RAIL} />
+      <Rect x={L - 6} y={T - 32} width={R - L + 12} height={9} rx={3} fill={RAIL} />
+      <Rect x={L - 6} y={T - 10} width={R - L + 12} height={9} rx={3} fill={RAIL} />
       {backPosts.map((x) => (
-        <Rect key={x} x={x - 7} y={470} width={14} height={72} rx={4} fill={WOOD} />
+        <Rect key={x} x={x - 7} y={T - 50} width={14} height={72} rx={4} fill={WOOD} />
       ))}
       {backPosts.map((x) => (
-        <Rect key={"c" + x} x={x - 9} y={466} width={18} height={9} rx={3} fill={CAP} />
+        <Rect key={"c" + x} x={x - 9} y={T - 54} width={18} height={9} rx={3} fill={CAP} />
       ))}
-      <Rect x={105} y={520} width={9} height={640} rx={3} fill={RAIL} />
-      <Rect x={886} y={520} width={9} height={640} rx={3} fill={RAIL} />
+      <Rect x={L - 5} y={T} width={9} height={B - T} rx={3} fill={RAIL} />
+      <Rect x={R - 4} y={T} width={9} height={B - T} rx={3} fill={RAIL} />
       {sidePosts.map((y) => (
-        <Rect key={"l" + y} x={100} y={y} width={20} height={14} rx={4} fill={WOOD} />
+        <Rect key={"l" + y} x={L - 10} y={y} width={20} height={14} rx={4} fill={WOOD} />
       ))}
       {sidePosts.map((y) => (
-        <Rect key={"r" + y} x={880} y={y} width={20} height={14} rx={4} fill={WOOD} />
+        <Rect key={"r" + y} x={R - 10} y={y} width={20} height={14} rx={4} fill={WOOD} />
       ))}
     </Svg>
   )
 })
 
-// ---------- fench ----------
-const FrontFence = memo(function FrontFence({ fence }: { fence: FenceStyle }) {
+
+const FrontFence = memo(function FrontFence({
+  fence,
+  level
+}: {
+  fence: FenceStyle
+  level: number
+}) {
   const { wood: WOOD, rail: RAIL, cap: CAP } = FENCES[fence]
-  const left = [110, 175, 240, 305, 370]
-  const right = [630, 695, 760, 825, 890]
+  const { L, R } = layoutFor(level)
+
+  const nL = Math.max(1, Math.round((370 - L) / 65))
+  const left = Array.from({ length: nL + 1 }).map(
+    (_, i) => L + (i * (370 - L)) / nL
+  )
+  const nR = Math.max(1, Math.round((R - 630) / 65))
+  const right = Array.from({ length: nR + 1 }).map(
+    (_, i) => 630 + (i * (R - 630)) / nR
+  )
 
   return (
     <Svg
@@ -226,10 +255,10 @@ const FrontFence = memo(function FrontFence({ fence }: { fence: FenceStyle }) {
       viewBox="0 1070 1000 150"
       style={{ position: "absolute", left: 0, top: 1070, zIndex: 5000 }}
     >
-      <Rect x={104} y={1118} width={344} height={9} rx={3} fill={RAIL} />
-      <Rect x={104} y={1142} width={344} height={9} rx={3} fill={RAIL} />
-      <Rect x={552} y={1118} width={344} height={9} rx={3} fill={RAIL} />
-      <Rect x={552} y={1142} width={344} height={9} rx={3} fill={RAIL} />
+      <Rect x={L - 6} y={1118} width={448 - (L - 6)} height={9} rx={3} fill={RAIL} />
+      <Rect x={L - 6} y={1142} width={448 - (L - 6)} height={9} rx={3} fill={RAIL} />
+      <Rect x={552} y={1118} width={R + 6 - 552} height={9} rx={3} fill={RAIL} />
+      <Rect x={552} y={1142} width={R + 6 - 552} height={9} rx={3} fill={RAIL} />
       {[...left, ...right].map((x) => (
         <Rect key={x} x={x - 7} y={1100} width={14} height={74} rx={4} fill={WOOD} />
       ))}
@@ -244,7 +273,6 @@ const FrontFence = memo(function FrontFence({ fence }: { fence: FenceStyle }) {
   )
 })
 
-// ---------- cloude ----------
 function Cloud({
   x0,
   y,
@@ -286,7 +314,6 @@ function Cloud({
   )
 }
 
-// ---------- buterflies ----------
 function Butterfly({
   x,
   y,
@@ -355,7 +382,6 @@ function Butterfly({
   )
 }
 
-// ---------- wind ----------
 type SwayProps = {
   tree: TreeData
   index: number
@@ -377,7 +403,7 @@ function SwayTree({
   const alive = tree.status === "grown"
 
   useEffect(() => {
-    // dead tree
+    
     if (!alive || isDecor(tree.type)) return
     const seed = tree.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0)
     const dur = 1800 + (seed % 1000)
@@ -460,13 +486,14 @@ function SwayTree({
   )
 }
 
-// ---------- Garden ----------
+// ---------- Garden  ----------
 type Props = {
   width: number
   height: number
   trees: TreeData[]
   selectedId: string | null
   fence: FenceStyle
+  level: number
   onTapTree: (t: TreeData) => void
   onMoveTree: (t: TreeData, x: number, y: number) => void
   onTapGround: (x: number, y: number) => void
@@ -478,6 +505,7 @@ export default function GardenWorld({
   trees,
   selectedId,
   fence,
+  level,
   onTapTree,
   onMoveTree,
   onTapGround
@@ -530,7 +558,6 @@ export default function GardenWorld({
     wy: (y - ty.value) / scale.value
   })
 
-  // drag
   const drag = Gesture.Pan()
     .activateAfterLongPress(350)
     .runOnJS(true)
@@ -570,7 +597,8 @@ export default function GardenWorld({
         const t = trees[i]
         const p = clampPos(
           (t.x! * WORLD_W + e.translationX / scale.value) / WORLD_W,
-          (t.y! * WORLD_H + e.translationY / scale.value) / WORLD_H
+          (t.y! * WORLD_H + e.translationY / scale.value) / WORLD_H,
+          level
         )
         onMoveTree(t, p.x, p.y)
       }
@@ -648,7 +676,11 @@ export default function GardenWorld({
             worldStyle
           ]}
         >
-          <Background hour={Math.round(hour * 4) / 4} fence={fence} />
+          <Background
+            hour={Math.round(hour * 4) / 4}
+            fence={fence}
+            level={level}
+          />
           <Cloud x0={100} y={70} s={1.1} dur={90000} night={night} />
           <Cloud x0={600} y={160} s={0.8} dur={70000} night={night} />
           <Cloud x0={300} y={230} s={1} dur={110000} night={night} />
@@ -664,7 +696,7 @@ export default function GardenWorld({
               dragDY={dragDY}
             />
           ))}
-          <FrontFence fence={fence} />
+          <FrontFence fence={fence} level={level} />
           {day && (
             <>
               <Butterfly x={200} y={600} color="#FF8FB1" delay={0} />

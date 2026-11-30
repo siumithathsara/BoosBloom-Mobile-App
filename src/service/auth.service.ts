@@ -25,7 +25,8 @@ export const register = async (
     streak: 0,
     lastActiveDate: "",
     focusMinutes: 0,
-    bossesDefeated: 0
+    bossesDefeated: 0,
+    gardenLevel: 1
   })
   return cred.user
 }

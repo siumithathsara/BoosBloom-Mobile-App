@@ -1,6 +1,7 @@
 import { collection, doc, runTransaction } from "firebase/firestore"
 import { db } from "./firebase"
 import { DECOR, DecorKind, FENCES, FenceStyle } from "@/constants/shop"
+import { GARDEN_LEVELS, MAX_GARDEN_LEVEL, levelOf } from "@/constants/garden"
 
 export const buyDecor = (uid: string, kind: DecorKind) =>
   runTransaction(db, async (tx) => {
@@ -42,4 +43,19 @@ export const chooseFence = (uid: string, style: FenceStyle) =>
       fences: [...owned, style],
       fenceStyle: style
     })
+  })
+
+export const upgradeGarden = (uid: string) =>
+  runTransaction(db, async (tx) => {
+    const userRef = doc(db, "users", uid)
+    const snap = await tx.get(userRef)
+    const data = snap.data() ?? {}
+    const level = levelOf(data.gardenLevel)
+    if (level >= MAX_GARDEN_LEVEL) throw new Error("max-level")
+
+    const next = GARDEN_LEVELS[level] 
+    const coins: number = data.coins ?? 0
+    if (coins < next.price) throw new Error("not-enough-coins")
+
+    tx.update(userRef, { coins: coins - next.price, gardenLevel: level + 1 })
   })

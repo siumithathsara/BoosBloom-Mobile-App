@@ -1,6 +1,7 @@
-import { addDoc, collection, doc, getDocs, runTransaction } from "firebase/firestore"
+import { addDoc, collection, doc, getDoc, getDocs, runTransaction } from "firebase/firestore"
 import { db } from "./firebase"
 import { Boss, Quest, UserProfile } from "@/types"
+import { boundsFor } from "@/constants/garden"
 import {
     BOSS_BONUS_COINS,
     BOSS_BONUS_XP,
@@ -90,27 +91,33 @@ export const completeQuest = (uid: string, quest: Quest) =>
             treeType
         }
     })
-
+    
 export const failSession = async (uid: string, quest: Quest) => {
-    const snap = await getDocs(collection(db, "users", uid, "trees"))
-    const taken = snap.docs
-        .map((d) => d.data())
-        .filter((t) => t.x != null && t.y != null)
-        .map((t) => ({ x: t.x as number, y: t.y as number }))
+  const userSnap = await getDoc(doc(db, "users", uid))
+  const b = boundsFor(userSnap.data()?.gardenLevel)
 
-    let spot = { x: 0.5, y: 0.5 }
-    for (let i = 0; i < 25; i++) {
-        const c = { x: 0.16 + Math.random() * 0.68, y: 0.45 + Math.random() * 0.4 }
-        spot = c
-        if (taken.every((p) => Math.hypot(p.x - c.x, p.y - c.y) > 0.09)) break
+  const snap = await getDocs(collection(db, "users", uid, "trees"))
+  const taken = snap.docs
+    .map((d) => d.data())
+    .filter((t) => t.x != null && t.y != null)
+    .map((t) => ({ x: t.x as number, y: t.y as number }))
+
+  let spot = { x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 }
+  for (let i = 0; i < 25; i++) {
+    const c = {
+      x: b.minX + Math.random() * (b.maxX - b.minX),
+      y: b.minY + Math.random() * (b.maxY - b.minY)
     }
+    spot = c
+    if (taken.every((p) => Math.hypot(p.x - c.x, p.y - c.y) > 0.09)) break
+  }
 
-    return addDoc(collection(db, "users", uid, "trees"), {
-        type: treeTypeFor(quest.minutes),
-        status: "withered",
-        minutes: quest.minutes,
-        x: spot.x,
-        y: spot.y,
-        createdAt: new Date().toISOString()
-    })
+  return addDoc(collection(db, "users", uid, "trees"), {
+    type: treeTypeFor(quest.minutes),
+    status: "withered",
+    minutes: quest.minutes,
+    x: spot.x,
+    y: spot.y,
+    createdAt: new Date().toISOString()
+  })
 }

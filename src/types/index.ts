@@ -13,6 +13,7 @@ export interface UserProfile {
   bossesDefeated: number
   fenceStyle?: string
   fences?: string[]
+  gardenLevel?: number
 }
 
 export interface Boss {

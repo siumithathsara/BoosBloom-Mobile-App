@@ -3,22 +3,67 @@ import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native"
 import { useRouter } from "expo-router"
 import * as Haptics from "expo-haptics"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
+import Svg, { Rect } from "react-native-svg"
 import { useAuth } from "@/hooks/useAuth"
 import { useGame } from "@/hooks/useGame"
-import { buyDecor, chooseFence } from "@/service/shop.service"
+import { buyDecor, chooseFence, upgradeGarden } from "@/service/shop.service"
 import { DECOR, DecorKind, FENCES, FenceStyle } from "@/constants/shop"
+import { GARDEN_LEVELS, levelOf } from "@/constants/garden"
 import Decor from "@/components/Decor"
+import ShopIcon from "@/components/ShopIcon"
+
+type Tab = "decor" | "fences" | "land"
+
+const FencePreview = ({ style }: { style: FenceStyle }) => {
+  const f = FENCES[style]
+  return (
+    <Svg width={84} height={44} viewBox="0 0 80 40">
+      <Rect x={0} y={12} width={80} height={5} rx={2} fill={f.rail} />
+      <Rect x={0} y={25} width={80} height={5} rx={2} fill={f.rail} />
+      {[8, 28, 48, 68].map((x) => (
+        <Rect key={x} x={x} y={4} width={8} height={34} rx={2} fill={f.wood} />
+      ))}
+      {[8, 28, 48, 68].map((x) => (
+        <Rect key={"c" + x} x={x - 1} y={2} width={10} height={4} rx={2} fill={f.cap} />
+      ))}
+    </Svg>
+  )
+}
+
+const LandPreview = ({ half, top }: { half: number; top: number }) => {
+  const w = ((half * 2) / 780) * 64
+  const h = ((1160 - top) / 640) * 44
+  return (
+    <View
+      className="items-center justify-end"
+      style={{ width: 72, height: 52 }}
+    >
+      <View
+        style={{
+          width: w,
+          height: h,
+          borderRadius: 6,
+          backgroundColor: "#A9744A",
+          borderWidth: 3,
+          borderColor: "#8A5A35"
+        }}
+      />
+    </View>
+  )
+}
 
 export default function Shop() {
   const { user } = useAuth()
   const { profile } = useGame()
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const [tab, setTab] = useState<Tab>("decor")
   const [busy, setBusy] = useState<string | null>(null)
 
   const coins = profile?.coins ?? 0
   const owned = profile?.fences ?? ["wood"]
   const current = profile?.fenceStyle ?? "wood"
+  const gardenLevel = levelOf(profile?.gardenLevel)
 
   const fail = (e: any) =>
     e?.message === "not-enough-coins"
@@ -55,6 +100,23 @@ export default function Shop() {
     }
   }
 
+  const handleLand = async () => {
+    if (!user || busy) return
+    setBusy("land")
+    try {
+      await upgradeGarden(user.uid)
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      Alert.alert("Garden expanded!", "You have more room for trees and decorations.", [
+        { text: "Later", style: "cancel" },
+        { text: "See it", onPress: () => router.push("/garden" as any) }
+      ])
+    } catch (e) {
+      fail(e)
+    } finally {
+      setBusy(null)
+    }
+  }
+
   return (
     <View className="flex-1 bg-bg">
       <View
@@ -72,89 +134,159 @@ export default function Shop() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
-        <Text className="text-3xl font-bold text-ink">Shop</Text>
-        <Text className="mb-5 text-muted">
-          Spend coins to make your garden yours.
-        </Text>
+      <View className="flex-row items-center px-5">
+        <ShopIcon size={44} />
+        <View className="ml-3">
+          <Text className="text-3xl font-bold text-ink">Garden shop</Text>
+          <Text className="text-muted">Make your garden yours.</Text>
+        </View>
+      </View>
 
-        <Text className="mb-2 text-lg font-bold text-ink">Fences</Text>
-        {(Object.keys(FENCES) as FenceStyle[]).map((s) => {
-          const f = FENCES[s]
-          const has = owned.includes(s)
-          const inUse = current === s
-          const affordable = coins >= f.price
-          return (
-            <View
-              key={s}
-              className="mb-3 flex-row items-center rounded-2xl border border-line bg-card p-4"
-            >
-              <View className="mr-4 w-14 gap-1">
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: f.cap }} />
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: f.rail }} />
-                <View style={{ height: 6, borderRadius: 3, backgroundColor: f.wood }} />
-              </View>
-              <View className="flex-1">
-                <Text className="font-bold text-ink">{f.name}</Text>
-                <Text className="text-muted">
-                  {has ? "Owned" : `${f.price} coins`}
-                </Text>
-              </View>
-              <TouchableOpacity
-                disabled={inUse || busy !== null || (!has && !affordable)}
-                onPress={() => handleFence(s)}
-                className={`h-11 min-w-[84px] items-center justify-center rounded-xl px-4 ${
-                  inUse
-                    ? "border border-line"
-                    : !has && !affordable
-                      ? "bg-line"
-                      : "bg-primary"
-                }`}
-              >
-                <Text
-                  className={
-                    inUse || (!has && !affordable)
-                      ? "font-bold text-muted"
-                      : "font-bold text-white"
-                  }
+      <View className="mx-5 my-4 flex-row rounded-2xl border border-line bg-card p-1">
+        {(
+          [
+            ["decor", "Decor"],
+            ["fences", "Fences"],
+            ["land", "Land"]
+          ] as [Tab, string][]
+        ).map(([k, label]) => (
+          <TouchableOpacity
+            key={k}
+            onPress={() => setTab(k)}
+            className={`h-11 flex-1 items-center justify-center rounded-xl ${
+              tab === k ? "bg-primary" : ""
+            }`}
+          >
+            <Text className={tab === k ? "font-bold text-white" : "font-bold text-ink"}>
+              {label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}>
+        {tab === "decor" && (
+          <View className="flex-row flex-wrap justify-between">
+            {(Object.keys(DECOR) as DecorKind[]).map((k) => {
+              const d = DECOR[k]
+              const affordable = coins >= d.price
+              return (
+                <View
+                  key={k}
+                  className="mb-3 w-[48%] items-center rounded-2xl border border-line bg-card p-4"
                 >
-                  {inUse ? "In use" : has ? "Use" : "Buy"}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )
-        })}
+                  <Decor kind={k} size={72} />
+                  <Text className="mt-2 font-bold text-ink">{d.name}</Text>
+                  <Text className="mb-3 text-center text-muted">{d.desc}</Text>
+                  <TouchableOpacity
+                    disabled={busy !== null || !affordable}
+                    onPress={() => handleDecor(k)}
+                    className={`h-11 w-full items-center justify-center rounded-xl ${
+                      affordable ? "bg-primary" : "bg-line"
+                    }`}
+                  >
+                    <Text
+                      className={affordable ? "font-bold text-white" : "font-bold text-muted"}
+                    >
+                      {affordable ? `Buy · ${d.price}` : `Need ${d.price - coins} more`}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )
+            })}
+          </View>
+        )}
 
-        <Text className="mb-2 mt-4 text-lg font-bold text-ink">Decorations</Text>
-        <View className="flex-row flex-wrap justify-between">
-          {(Object.keys(DECOR) as DecorKind[]).map((k) => {
-            const d = DECOR[k]
-            const affordable = coins >= d.price
+        {tab === "fences" &&
+          (Object.keys(FENCES) as FenceStyle[]).map((s) => {
+            const f = FENCES[s]
+            const has = owned.includes(s)
+            const inUse = current === s
+            const affordable = coins >= f.price
             return (
               <View
-                key={k}
-                className="mb-3 w-[48%] items-center rounded-2xl border border-line bg-card p-4"
+                key={s}
+                className="mb-3 flex-row items-center rounded-2xl border border-line bg-card p-4"
               >
-                <Decor kind={k} size={72} />
-                <Text className="mt-2 font-bold text-ink">{d.name}</Text>
-                <Text className="mb-3 text-center text-muted">{d.desc}</Text>
+                <FencePreview style={s} />
+                <View className="ml-4 flex-1">
+                  <Text className="font-bold text-ink">{f.name}</Text>
+                  <Text className="text-muted">
+                    {has ? "Owned" : `${f.price} coins`}
+                  </Text>
+                </View>
                 <TouchableOpacity
-                  disabled={busy !== null || !affordable}
-                  onPress={() => handleDecor(k)}
-                  className={`h-11 w-full items-center justify-center rounded-xl ${
-                    affordable ? "bg-primary" : "bg-line"
+                  disabled={inUse || busy !== null || (!has && !affordable)}
+                  onPress={() => handleFence(s)}
+                  className={`h-11 min-w-[84px] items-center justify-center rounded-xl px-4 ${
+                    inUse
+                      ? "border border-line"
+                      : !has && !affordable
+                        ? "bg-line"
+                        : "bg-primary"
                   }`}
                 >
                   <Text
-                    className={affordable ? "font-bold text-white" : "font-bold text-muted"}
+                    className={
+                      inUse || (!has && !affordable)
+                        ? "font-bold text-muted"
+                        : "font-bold text-white"
+                    }
                   >
-                    {affordable ? `Buy · ${d.price}` : `Need ${d.price - coins} more`}
+                    {inUse ? "In use" : has ? "Use" : "Buy"}
                   </Text>
                 </TouchableOpacity>
               </View>
             )
           })}
-        </View>
+
+        {tab === "land" &&
+          GARDEN_LEVELS.map((g) => {
+            const done = g.level <= gardenLevel
+            const isNext = g.level === gardenLevel + 1
+            const affordable = coins >= g.price
+            return (
+              <View
+                key={g.level}
+                className="mb-3 flex-row items-center rounded-2xl border border-line bg-card p-4"
+              >
+                <LandPreview half={g.half} top={g.top} />
+                <View className="ml-4 flex-1">
+                  <Text className="font-bold text-ink">{g.name}</Text>
+                  <Text className="text-muted">
+                    {g.level === gardenLevel
+                      ? "Your garden"
+                      : done
+                        ? "Unlocked"
+                        : `${g.price} coins`}
+                  </Text>
+                </View>
+                {!done && (
+                  <TouchableOpacity
+                    disabled={!isNext || busy !== null || !affordable}
+                    onPress={handleLand}
+                    className={`h-11 min-w-[96px] items-center justify-center rounded-xl px-4 ${
+                      isNext && affordable ? "bg-primary" : "bg-line"
+                    }`}
+                  >
+                    <Text
+                      className={
+                        isNext && affordable
+                          ? "font-bold text-white"
+                          : "font-bold text-muted"
+                      }
+                    >
+                      {!isNext
+                        ? "Locked"
+                        : affordable
+                          ? "Expand"
+                          : `Need ${g.price - coins}`}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            )
+          })}
       </ScrollView>
     </View>
   )

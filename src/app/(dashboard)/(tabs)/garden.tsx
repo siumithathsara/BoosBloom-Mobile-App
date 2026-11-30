@@ -19,15 +19,11 @@ import {
 } from "@/service/tree.service"
 import { Tree as TreeData } from "@/types"
 import { DECOR, FenceStyle, isDecor } from "@/constants/shop"
+import { boundsFor, levelOf } from "@/constants/garden"
 import ScreenHeader from "@/components/ScreenHeader"
+import ShopIcon from "@/components/ShopIcon"
 import TreeSprite from "@/components/TreeSprite"
 import GardenWorld, { clampPos, treeKind } from "@/components/GardenWorld"
-import ShopIcon from "@/components/ShopIcon"
-
-const randPos = () => ({
-  x: 0.16 + Math.random() * 0.68,
-  y: 0.45 + Math.random() * 0.4
-})
 
 export default function Garden() {
   const { user } = useAuth()
@@ -40,22 +36,29 @@ export default function Garden() {
   const [trayId, setTrayId] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
 
+  const level = levelOf(profile?.gardenLevel)
+
   const load = useCallback(async () => {
     if (!user) return
     try {
       setError("")
+      const b = boundsFor(level)
       const list = await getTrees(user.uid)
       const fixed = await Promise.all(
         list.map(async (t) => {
           if (t.x == null || t.y == null) {
             if (t.status === "withered") {
-              const p = randPos()
+              const p = {
+                x: b.minX + Math.random() * (b.maxX - b.minX),
+                y: b.minY + Math.random() * (b.maxY - b.minY)
+              }
               await placeTree(user.uid, t.id, p.x, p.y)
               return { ...t, ...p }
             }
             return t
           }
-          const p = clampPos(t.x, t.y)
+         
+          const p = clampPos(t.x, t.y, level)
           if (p.x !== t.x || p.y !== t.y) {
             await placeTree(user.uid, t.id, p.x, p.y)
             return { ...t, ...p }
@@ -69,7 +72,7 @@ export default function Garden() {
     } finally {
       setLoading(false)
     }
-  }, [user])
+  }, [user, level])
 
   useFocusEffect(
     useCallback(() => {
@@ -99,7 +102,7 @@ export default function Garden() {
 
   const onTapGround = (px: number, py: number) => {
     if (trayId) {
-      const p = clampPos(px, py)
+      const p = clampPos(px, py, level)
       const id = trayId
       setTrayId(null)
       save(id, p.x, p.y)
@@ -184,17 +187,19 @@ export default function Garden() {
                 trees={placed}
                 selectedId={selectedId}
                 fence={fence}
+                level={level}
                 onTapTree={onTapTree}
                 onMoveTree={(t, x, y) => save(t.id, x, y)}
                 onTapGround={onTapGround}
               />
             )}
-                        <TouchableOpacity
+            <TouchableOpacity
               onPress={() => router.push("/shop" as any)}
               className="absolute right-3 top-3 h-12 flex-row items-center gap-2 rounded-full border border-line bg-card pl-2 pr-4"
             >
               <ShopIcon size={30} />
               <Text className="font-bold text-ink">Shop</Text>
+              <Text className="font-bold text-gold">{profile?.coins ?? 0}</Text>
             </TouchableOpacity>
           </View>
 
