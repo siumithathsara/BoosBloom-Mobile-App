@@ -1,3 +1,5 @@
+import { DecorKind } from "@/constants/shop"
+
 export interface UserProfile {
   name: string
   email: string
@@ -9,6 +11,8 @@ export interface UserProfile {
   lastActiveDate: string
   focusMinutes: number
   bossesDefeated: number
+  fenceStyle?: string
+  fences?: string[]
 }
 
 export interface Boss {
@@ -34,7 +38,7 @@ export interface Quest {
 
 export interface Tree {
   id: string
-  type: "round" | "pine" | "bloom"
+  type: "round" | "pine" | "bloom" | DecorKind
   status: "grown" | "withered"
   minutes: number
   x: number | null

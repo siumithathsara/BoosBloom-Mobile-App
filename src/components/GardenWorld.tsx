@@ -25,6 +25,7 @@ import Svg, {
 import { Tree as TreeData } from "@/types"
 import { TreeKind } from "@/components/Tree"
 import TreeSprite from "@/components/TreeSprite"
+import { DECOR, DecorKind, FENCES, FenceStyle, isDecor } from "@/constants/shop"
 
 export const WORLD_W = 1000
 export const WORLD_H = 1300
@@ -38,12 +39,17 @@ export const clampPos = (x: number, y: number) => ({
   y: Math.min(Math.max(y, BOUNDS.minY), BOUNDS.maxY)
 })
 
-export const treeKind = (t: TreeData): TreeKind =>
+export const treeKind = (t: TreeData): TreeKind | DecorKind =>
   t.status === "withered" ? "wilt" : t.type === "round" ? "big" : t.type
 
 const treeSize = (t: TreeData) => {
-  const depth = ((t.y ?? BOUNDS.minY) - BOUNDS.minY) / (BOUNDS.maxY - BOUNDS.minY)
-  return TREE_BASE * (0.85 + 0.3 * depth)
+  const depth =
+    ((t.y ?? BOUNDS.minY) - BOUNDS.minY) / (BOUNDS.maxY - BOUNDS.minY)
+  return (
+    TREE_BASE *
+    (isDecor(t.type) ? DECOR[t.type].scale : 1) *
+    (0.85 + 0.3 * depth)
+  )
 }
 
 const clamp = (v: number, lo: number, hi: number) => {
@@ -107,12 +113,17 @@ const flowers: [number, number, string][] = [[40,600,"#FF8FB1"],[70,700,"#FFFFFF
 const treeline = Array.from({ length: 14 }).map((_, i) => [i * 76 + 20, 350, 22 + (i % 3) * 5])
 const backPosts = Array.from({ length: 13 }).map((_, i) => 110 + i * 65)
 const sidePosts = Array.from({ length: 9 }).map((_, i) => 520 + i * 80)
-const WOOD = "#A67C52"
-const RAIL = "#B98B5E"
-const CAP = "#C99A68"
 
-// ---------- floor and sky ----------
-const Background = memo(function Background({ hour }: { hour: number }) {
+// ---------- background ----------
+const Background = memo(function Background({
+  hour,
+  fence
+}: {
+  hour: number
+  fence: FenceStyle
+}) {
+  const { wood: WOOD, rail: RAIL, cap: CAP } = FENCES[fence]
+
   const sky = skyAt(hour)
   const night = hour < 5.5 || hour >= 19.5
   const sunUp = hour >= 6 && hour < 18
@@ -202,9 +213,11 @@ const Background = memo(function Background({ hour }: { hour: number }) {
 })
 
 // ---------- fench ----------
-const FrontFence = memo(function FrontFence() {
+const FrontFence = memo(function FrontFence({ fence }: { fence: FenceStyle }) {
+  const { wood: WOOD, rail: RAIL, cap: CAP } = FENCES[fence]
   const left = [110, 175, 240, 305, 370]
   const right = [630, 695, 760, 825, 890]
+
   return (
     <Svg
       pointerEvents="none"
@@ -232,7 +245,19 @@ const FrontFence = memo(function FrontFence() {
 })
 
 // ---------- cloude ----------
-function Cloud({ x0, y, s, dur, night }: { x0: number; y: number; s: number; dur: number; night: boolean }) {
+function Cloud({
+  x0,
+  y,
+  s,
+  dur,
+  night
+}: {
+  x0: number
+  y: number
+  s: number
+  dur: number
+  night: boolean
+}) {
   const x = useSharedValue(x0)
   useEffect(() => {
     x.value = withRepeat(
@@ -247,7 +272,10 @@ function Cloud({ x0, y, s, dur, night }: { x0: number; y: number; s: number; dur
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
   const o = night ? 0.25 : 0.92
   return (
-    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, top: y, zIndex: 1 }, style]}>
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: "absolute", left: 0, top: y, zIndex: 1 }, style]}
+    >
       <Svg width={220 * s} height={90 * s} viewBox="0 0 220 90">
         <Ellipse cx={60} cy={60} rx={50} ry={26} fill="#FFFFFF" opacity={o} />
         <Ellipse cx={110} cy={40} rx={58} ry={34} fill="#FFFFFF" opacity={o} />
@@ -258,21 +286,67 @@ function Cloud({ x0, y, s, dur, night }: { x0: number; y: number; s: number; dur
   )
 }
 
-// ---------- butterflies ----------
-function Butterfly({ x, y, color, delay }: { x: number; y: number; color: string; delay: number }) {
+// ---------- buterflies ----------
+function Butterfly({
+  x,
+  y,
+  color,
+  delay
+}: {
+  x: number
+  y: number
+  color: string
+  delay: number
+}) {
   const px = useSharedValue(0)
   const py = useSharedValue(0)
   const flap = useSharedValue(1)
   useEffect(() => {
-    px.value = withDelay(delay, withRepeat(withSequence(withTiming(110, { duration: 3600 }), withTiming(-50, { duration: 4200 }), withTiming(0, { duration: 3000 })), -1, true))
-    py.value = withDelay(delay, withRepeat(withSequence(withTiming(-70, { duration: 3000 }), withTiming(60, { duration: 3800 }), withTiming(0, { duration: 3400 })), -1, true))
-    flap.value = withRepeat(withSequence(withTiming(0.25, { duration: 140 }), withTiming(1, { duration: 140 })), -1, false)
+    px.value = withDelay(
+      delay,
+      withRepeat(
+        withSequence(
+          withTiming(110, { duration: 3600 }),
+          withTiming(-50, { duration: 4200 }),
+          withTiming(0, { duration: 3000 })
+        ),
+        -1,
+        true
+      )
+    )
+    py.value = withDelay(
+      delay,
+      withRepeat(
+        withSequence(
+          withTiming(-70, { duration: 3000 }),
+          withTiming(60, { duration: 3800 }),
+          withTiming(0, { duration: 3400 })
+        ),
+        -1,
+        true
+      )
+    )
+    flap.value = withRepeat(
+      withSequence(
+        withTiming(0.25, { duration: 140 }),
+        withTiming(1, { duration: 140 })
+      ),
+      -1,
+      false
+    )
   }, [])
   const style = useAnimatedStyle(() => ({
-    transform: [{ translateX: px.value }, { translateY: py.value }, { scaleX: flap.value }]
+    transform: [
+      { translateX: px.value },
+      { translateY: py.value },
+      { scaleX: flap.value }
+    ]
   }))
   return (
-    <Animated.View pointerEvents="none" style={[{ position: "absolute", left: x, top: y, zIndex: 100000 }, style]}>
+    <Animated.View
+      pointerEvents="none"
+      style={[{ position: "absolute", left: x, top: y, zIndex: 100000 }, style]}
+    >
       <Svg width={28} height={20} viewBox="0 0 22 16">
         <Path d="M11 8 C4 0 0 4 3 9 C5 13 9 11 11 8Z" fill={color} />
         <Path d="M11 8 C18 0 22 4 19 9 C17 13 13 11 11 8Z" fill={color} />
@@ -281,7 +355,7 @@ function Butterfly({ x, y, color, delay }: { x: number; y: number; color: string
   )
 }
 
-// ---------- wind and drag part ----------
+// ---------- wind ----------
 type SwayProps = {
   tree: TreeData
   index: number
@@ -291,18 +365,33 @@ type SwayProps = {
   dragDY: SharedValue<number>
 }
 
-function SwayTree({ tree, index, selected, dragIndex, dragDX, dragDY }: SwayProps) {
+function SwayTree({
+  tree,
+  index,
+  selected,
+  dragIndex,
+  dragDX,
+  dragDY
+}: SwayProps) {
   const rot = useSharedValue(0)
   const alive = tree.status === "grown"
 
   useEffect(() => {
-    if (!alive) return
+    // dead tree
+    if (!alive || isDecor(tree.type)) return
     const seed = tree.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0)
     const dur = 1800 + (seed % 1000)
     const ease = Easing.inOut(Easing.sin)
     rot.value = withDelay(
       seed % 1500,
-      withRepeat(withSequence(withTiming(2.2, { duration: dur, easing: ease }), withTiming(-2.2, { duration: dur, easing: ease })), -1, true)
+      withRepeat(
+        withSequence(
+          withTiming(2.2, { duration: dur, easing: ease }),
+          withTiming(-2.2, { duration: dur, easing: ease })
+        ),
+        -1,
+        true
+      )
     )
   }, [alive, tree.id])
 
@@ -319,10 +408,18 @@ function SwayTree({ tree, index, selected, dragIndex, dragDX, dragDY }: SwayProp
 
   const dragStyle = useAnimatedStyle(() => {
     if (dragIndex.value !== index) {
-      return { transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }], opacity: 1, zIndex: z }
+      return {
+        transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }],
+        opacity: 1,
+        zIndex: z
+      }
     }
     return {
-      transform: [{ translateX: dragDX.value }, { translateY: dragDY.value }, { scale: 1.1 }],
+      transform: [
+        { translateX: dragDX.value },
+        { translateY: dragDY.value },
+        { scale: 1.1 }
+      ],
       opacity: 0.9,
       zIndex: 99999
     }
@@ -332,7 +429,13 @@ function SwayTree({ tree, index, selected, dragIndex, dragDX, dragDY }: SwayProp
     <Animated.View
       pointerEvents="none"
       style={[
-        { position: "absolute", left: cx - size / 2, top: cy - height * 0.94, width: size, height },
+        {
+          position: "absolute",
+          left: cx - size / 2,
+          top: cy - height * 0.94,
+          width: size,
+          height
+        },
         dragStyle
       ]}
     >
@@ -363,6 +466,7 @@ type Props = {
   height: number
   trees: TreeData[]
   selectedId: string | null
+  fence: FenceStyle
   onTapTree: (t: TreeData) => void
   onMoveTree: (t: TreeData, x: number, y: number) => void
   onTapGround: (x: number, y: number) => void
@@ -373,6 +477,7 @@ export default function GardenWorld({
   height,
   trees,
   selectedId,
+  fence,
   onTapTree,
   onMoveTree,
   onTapGround
@@ -411,8 +516,10 @@ export default function GardenWorld({
       const cx = t.x! * WORLD_W
       const cy = t.y! * WORLD_H
       const inside =
-        wx >= cx - w / 2 - 10 && wx <= cx + w / 2 + 10 &&
-        wy >= cy - h * 0.94 - 10 && wy <= cy + h * 0.06 + 10
+        wx >= cx - w / 2 - 10 &&
+        wx <= cx + w / 2 + 10 &&
+        wy >= cy - h * 0.94 - 10 &&
+        wy <= cy + h * 0.06 + 10
       if (inside && (hit < 0 || t.y! > trees[hit].y!)) hit = i
     })
     return hit
@@ -423,6 +530,7 @@ export default function GardenWorld({
     wy: (y - ty.value) / scale.value
   })
 
+  // drag
   const drag = Gesture.Pan()
     .activateAfterLongPress(350)
     .runOnJS(true)
@@ -444,8 +552,16 @@ export default function GardenWorld({
         dragDX.value = e.translationX / scale.value
         dragDY.value = e.translationY / scale.value
       } else {
-        tx.value = clamp(panStart.current.x + e.translationX, width - WORLD_W * scale.value, 0)
-        ty.value = clamp(panStart.current.y + e.translationY, height - WORLD_H * scale.value, 0)
+        tx.value = clamp(
+          panStart.current.x + e.translationX,
+          width - WORLD_W * scale.value,
+          0
+        )
+        ty.value = clamp(
+          panStart.current.y + e.translationY,
+          height - WORLD_H * scale.value,
+          0
+        )
       }
     })
     .onEnd((e) => {
@@ -503,10 +619,17 @@ export default function GardenWorld({
       else onTapGround(wx / WORLD_W, wy / WORLD_H)
     })
 
-  const gesture = Gesture.Race(tap, Gesture.Exclusive(drag, Gesture.Simultaneous(pan, pinch)))
+  const gesture = Gesture.Race(
+    tap,
+    Gesture.Exclusive(drag, Gesture.Simultaneous(pan, pinch))
+  )
 
   const worldStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: tx.value }, { translateY: ty.value }, { scale: scale.value }],
+    transform: [
+      { translateX: tx.value },
+      { translateY: ty.value },
+      { scale: scale.value }
+    ],
     transformOrigin: "0% 0%"
   }))
 
@@ -514,9 +637,18 @@ export default function GardenWorld({
     <GestureDetector gesture={gesture}>
       <View style={{ width, height, overflow: "hidden" }}>
         <Animated.View
-          style={[{ position: "absolute", left: 0, top: 0, width: WORLD_W, height: WORLD_H }, worldStyle]}
+          style={[
+            {
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: WORLD_W,
+              height: WORLD_H
+            },
+            worldStyle
+          ]}
         >
-          <Background hour={Math.round(hour * 4) / 4} />
+          <Background hour={Math.round(hour * 4) / 4} fence={fence} />
           <Cloud x0={100} y={70} s={1.1} dur={90000} night={night} />
           <Cloud x0={600} y={160} s={0.8} dur={70000} night={night} />
           <Cloud x0={300} y={230} s={1} dur={110000} night={night} />
@@ -532,7 +664,7 @@ export default function GardenWorld({
               dragDY={dragDY}
             />
           ))}
-          <FrontFence />
+          <FrontFence fence={fence} />
           {day && (
             <>
               <Butterfly x={200} y={600} color="#FF8FB1" delay={0} />

@@ -1,8 +1,6 @@
 import { ImageSourcePropType } from "react-native"
-import { TreeKind } from "@/components/Tree"
 
-// if pictures get can replace this
-export const treeImages: Partial<Record<TreeKind, ImageSourcePropType>> = {
+export const treeImages: Partial<Record<string, ImageSourcePropType>> = {
   // seed: require("../../assets/garden/seed.png"),
   // sprout: require("../../assets/garden/sprout.png"),
   // small: require("../../assets/garden/small.png"),
@@ -10,4 +8,5 @@ export const treeImages: Partial<Record<TreeKind, ImageSourcePropType>> = {
   // pine: require("../../assets/garden/pine.png"),
   // bloom: require("../../assets/garden/bloom.png"),
   // wilt: require("../../assets/garden/wilt.png"),
+  // bench: require("../../assets/garden/bench.png"),
 }

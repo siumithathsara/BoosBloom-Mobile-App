@@ -27,6 +27,7 @@ import HudBar from "@/components/HudBar"
 import BossMonster, { moodFor } from "@/components/BossMonster"
 import TreeSprite from "@/components/TreeSprite"
 import { treeKind } from "@/components/GardenWorld"
+import { isDecor } from "@/constants/shop"
 
 type QuestItem = Quest & { bossTitle: string }
 
@@ -104,7 +105,7 @@ export default function Home() {
   const bossPct = boss ? Math.round((boss.hp / boss.maxHp) * 100) : 0
   const bossDays = boss ? daysLeft(boss.dueDate) : 0
   const mood = moodFor(bossPct)
-  const grown = trees.filter((t) => t.status === "grown")
+  const grown = trees.filter((t) => t.status === "grown" && !isDecor(t.type))
   const recent = grown.slice(-5).reverse()
 
   return (
@@ -117,6 +118,7 @@ export default function Home() {
         needed={xpForNextLevel(profile.level)}
         coins={profile.coins}
         streak={currentStreak(profile.lastActiveDate, profile.streak)}
+        onCoinsPress={() => router.push("/shop" as any)}
       />
 
       <ScrollView

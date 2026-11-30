@@ -7,9 +7,10 @@ import {
   TouchableOpacity,
   View
 } from "react-native"
-import { useFocusEffect } from "expo-router"
+import { useFocusEffect, useRouter } from "expo-router"
 import * as Haptics from "expo-haptics"
 import { useAuth } from "@/hooks/useAuth"
+import { useGame } from "@/hooks/useGame"
 import {
   deleteTree,
   getTrees,
@@ -17,6 +18,7 @@ import {
   unplaceTree
 } from "@/service/tree.service"
 import { Tree as TreeData } from "@/types"
+import { DECOR, FenceStyle, isDecor } from "@/constants/shop"
 import ScreenHeader from "@/components/ScreenHeader"
 import TreeSprite from "@/components/TreeSprite"
 import GardenWorld, { clampPos, treeKind } from "@/components/GardenWorld"
@@ -28,6 +30,8 @@ const randPos = () => ({
 
 export default function Garden() {
   const { user } = useAuth()
+  const { profile } = useGame()
+  const router = useRouter()
   const [trees, setTrees] = useState<TreeData[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState("")
@@ -50,7 +54,6 @@ export default function Garden() {
             }
             return t
           }
-         
           const p = clampPos(t.x, t.y)
           if (p.x !== t.x || p.y !== t.y) {
             await placeTree(user.uid, t.id, p.x, p.y)
@@ -76,16 +79,19 @@ export default function Garden() {
   const isPlaced = (t: TreeData) => t.x != null && t.y != null
   const placed = trees.filter(isPlaced)
   const tray = trees.filter((t) => t.status === "grown" && !isPlaced(t))
-  const grownCount = trees.filter((t) => t.status === "grown").length
+  const grownCount = trees.filter(
+    (t) => t.status === "grown" && !isDecor(t.type)
+  ).length
   const witheredCount = trees.filter((t) => t.status === "withered").length
   const selected = trees.find((t) => t.id === selectedId && isPlaced(t))
+  const fence = (profile?.fenceStyle ?? "wood") as FenceStyle
 
   const save = async (id: string, x: number, y: number) => {
     setTrees((prev) => prev.map((t) => (t.id === id ? { ...t, x, y } : t)))
     try {
       await placeTree(user!.uid, id, x, y)
     } catch {
-      Alert.alert("Error", "Couldn't save the tree position.")
+      Alert.alert("Error", "Couldn't save the position.")
       load()
     }
   }
@@ -116,7 +122,7 @@ export default function Garden() {
     try {
       await unplaceTree(user!.uid, id)
     } catch {
-      Alert.alert("Error", "Couldn't move the tree.")
+      Alert.alert("Error", "Couldn't move it.")
       load()
     }
   }
@@ -134,6 +140,9 @@ export default function Garden() {
       load()
     }
   }
+
+  const label = (t: TreeData) =>
+    isDecor(t.type) ? DECOR[t.type].name : `${t.minutes} min`
 
   const btn = "h-11 flex-1 items-center justify-center rounded-xl"
 
@@ -173,11 +182,20 @@ export default function Garden() {
                 height={size.h}
                 trees={placed}
                 selectedId={selectedId}
+                fence={fence}
                 onTapTree={onTapTree}
                 onMoveTree={(t, x, y) => save(t.id, x, y)}
                 onTapGround={onTapGround}
               />
             )}
+            <TouchableOpacity
+              onPress={() => router.push("/shop" as any)}
+              className="absolute right-3 top-3 h-11 flex-row items-center rounded-full border border-line bg-card px-4"
+            >
+              <Text className="font-bold text-ink">
+                Shop · <Text className="text-gold">{profile?.coins ?? 0}</Text>
+              </Text>
+            </TouchableOpacity>
           </View>
 
           <View className="border-t border-line bg-card px-4 py-3">
@@ -186,7 +204,9 @@ export default function Garden() {
                 <Text className="mb-2 font-bold text-ink">
                   {selected.status === "withered"
                     ? "Withered tree"
-                    : `Tree · ${selected.minutes} min`}
+                    : isDecor(selected.type)
+                      ? DECOR[selected.type].name
+                      : `Tree · ${selected.minutes} min`}
                 </Text>
                 <View className="flex-row gap-2">
                   {selected.status === "withered" ? (
@@ -215,7 +235,7 @@ export default function Garden() {
             ) : trayId ? (
               <View className="flex-row items-center justify-between">
                 <Text className="flex-1 text-ink">
-                  Tap inside the fence to plant your tree.
+                  Tap inside the fence to place it.
                 </Text>
                 <TouchableOpacity
                   onPress={() => setTrayId(null)}
@@ -233,7 +253,7 @@ export default function Garden() {
             ) : (
               <View>
                 <Text className="mb-2 text-muted">
-                  New trees ({tray.length}). Tap one, then tap the garden.
+                  In your tray ({tray.length}). Tap one, then tap the garden.
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                   {tray.map((t) => (
@@ -246,7 +266,7 @@ export default function Garden() {
                       className="mr-3 items-center rounded-2xl border border-line bg-bg p-2"
                     >
                       <TreeSprite kind={treeKind(t)} size={52} />
-                      <Text className="text-muted">{t.minutes} min</Text>
+                      <Text className="text-muted">{label(t)}</Text>
                     </TouchableOpacity>
                   ))}
                 </ScrollView>

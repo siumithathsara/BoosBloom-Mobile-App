@@ -1,4 +1,4 @@
-import { Text, View } from "react-native"
+import { Text, TouchableOpacity, View } from "react-native"
 import { useColorScheme } from "nativewind"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Circle, Path } from "react-native-svg"
@@ -13,16 +13,30 @@ type Props = {
   needed: number
   coins: number
   streak: number
+  onCoinsPress?: () => void
 }
 
 const R = 26
 const C = 2 * Math.PI * R
 
-const Pill = ({ icon, value }: { icon: React.ReactNode; value: string }) => (
-  <View className="h-10 flex-row items-center gap-2 rounded-full border border-line bg-card px-3">
+const Pill = ({
+  icon,
+  value,
+  onPress
+}: {
+  icon: React.ReactNode
+  value: string
+  onPress?: () => void
+}) => (
+  <TouchableOpacity
+    disabled={!onPress}
+    onPress={onPress}
+    activeOpacity={0.7}
+    className="h-11 flex-row items-center gap-2 rounded-full border border-line bg-card px-3"
+  >
     {icon}
     <Text className="font-bold text-ink">{value}</Text>
-  </View>
+  </TouchableOpacity>
 )
 
 export default function HudBar({
@@ -32,7 +46,8 @@ export default function HudBar({
   xp,
   needed,
   coins,
-  streak
+  streak,
+  onCoinsPress
 }: Props) {
   const insets = useSafeAreaInsets()
   const { colorScheme } = useColorScheme()
@@ -44,7 +59,14 @@ export default function HudBar({
       <View className="flex-row items-center">
         <View style={{ width: 64, height: 64 }}>
           <Svg width={64} height={64} viewBox="0 0 64 64">
-            <Circle cx={32} cy={32} r={R} stroke={track} strokeWidth={6} fill="none" />
+            <Circle
+              cx={32}
+              cy={32}
+              r={R}
+              stroke={track}
+              strokeWidth={6}
+              fill="none"
+            />
             <Circle
               cx={32}
               cy={32}
@@ -80,10 +102,18 @@ export default function HudBar({
           icon={
             <Svg width={20} height={20} viewBox="0 0 24 24">
               <Circle cx={12} cy={12} r={10} fill="#F59E0B" />
-              <Circle cx={12} cy={12} r={6} fill="none" stroke="#FDE68A" strokeWidth={2} />
+              <Circle
+                cx={12}
+                cy={12}
+                r={6}
+                fill="none"
+                stroke="#FDE68A"
+                strokeWidth={2}
+              />
             </Svg>
           }
           value={String(coins)}
+          onPress={onCoinsPress}
         />
         <Pill
           icon={
