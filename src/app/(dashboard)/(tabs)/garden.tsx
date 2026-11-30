@@ -22,6 +22,7 @@ import { DECOR, FenceStyle, isDecor } from "@/constants/shop"
 import ScreenHeader from "@/components/ScreenHeader"
 import TreeSprite from "@/components/TreeSprite"
 import GardenWorld, { clampPos, treeKind } from "@/components/GardenWorld"
+import ShopIcon from "@/components/ShopIcon"
 
 const randPos = () => ({
   x: 0.16 + Math.random() * 0.68,
@@ -188,13 +189,12 @@ export default function Garden() {
                 onTapGround={onTapGround}
               />
             )}
-            <TouchableOpacity
+                        <TouchableOpacity
               onPress={() => router.push("/shop" as any)}
-              className="absolute right-3 top-3 h-11 flex-row items-center rounded-full border border-line bg-card px-4"
+              className="absolute right-3 top-3 h-12 flex-row items-center gap-2 rounded-full border border-line bg-card pl-2 pr-4"
             >
-              <Text className="font-bold text-ink">
-                Shop · <Text className="text-gold">{profile?.coins ?? 0}</Text>
-              </Text>
+              <ShopIcon size={30} />
+              <Text className="font-bold text-ink">Shop</Text>
             </TouchableOpacity>
           </View>
 

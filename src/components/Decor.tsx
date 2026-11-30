@@ -1,7 +1,13 @@
 import Svg, { Circle, Ellipse, Path, Polygon, Rect } from "react-native-svg"
 import { DecorKind } from "@/constants/shop"
 
-export default function Decor({ kind, size = 80 }: { kind: DecorKind; size?: number }) {
+export default function Decor({
+  kind,
+  size = 80
+}: {
+  kind: DecorKind
+  size?: number
+}) {
   return (
     <Svg width={size} height={(size * 80) / 64} viewBox="0 0 64 80">
       <Ellipse cx={32} cy={75} rx={24} ry={4} fill="#000" opacity={0.15} />
@@ -67,6 +73,59 @@ export default function Decor({ kind, size = 80 }: { kind: DecorKind; size?: num
           <Rect x={15} y={48} width={9} height={9} rx={1} fill="#BFE3FF" />
           <Rect x={42} y={48} width={8} height={9} rx={1} fill="#BFE3FF" />
           <Rect x={42} y={22} width={7} height={14} fill="#8B5E3C" />
+        </>
+      )}
+
+      {kind === "well" && (
+        <>
+          <Ellipse cx={32} cy={66} rx={22} ry={8} fill="#9CA3AF" />
+          <Rect x={11} y={46} width={42} height={20} fill="#B6BDC6" />
+          <Ellipse cx={32} cy={46} rx={21} ry={7} fill="#B6BDC6" />
+          <Ellipse cx={32} cy={46} rx={16} ry={5} fill="#2B6CB0" />
+          <Rect x={12} y={22} width={4} height={26} fill="#7A4B2A" />
+          <Rect x={48} y={22} width={4} height={26} fill="#7A4B2A" />
+          <Polygon points="6,26 32,10 58,26" fill="#B4553A" />
+          <Path d="M32 26 L32 42" stroke="#6B4A33" strokeWidth={1.5} />
+        </>
+      )}
+
+      {kind === "signpost" && (
+        <>
+          <Rect x={29} y={18} width={6} height={54} rx={2} fill="#7A4B2A" />
+          <Polygon points="35,20 54,20 61,27 54,34 35,34" fill="#C99A68" />
+          <Polygon points="29,38 10,38 3,45 10,52 29,52" fill="#D6A56B" />
+          <Rect x={39} y={25} width={10} height={2} fill="#7A4B2A" />
+          <Rect x={14} y={43} width={10} height={2} fill="#7A4B2A" />
+        </>
+      )}
+
+      {kind === "swing" && (
+        <>
+          <Path d="M8 72 L22 16 M56 72 L42 16" stroke="#7A4B2A" strokeWidth={4} strokeLinecap="round" />
+          <Rect x={18} y={13} width={28} height={5} rx={2} fill="#8A5A3C" />
+          <Path d="M27 18 L27 50 M37 18 L37 50" stroke="#6B4A33" strokeWidth={1.5} />
+          <Rect x={23} y={49} width={18} height={5} rx={2} fill="#C99A68" />
+        </>
+      )}
+
+      {kind === "scarecrow" && (
+        <>
+          <Rect x={30} y={22} width={4} height={50} fill="#7A4B2A" />
+          <Rect x={8} y={34} width={48} height={4} rx={2} fill="#7A4B2A" />
+          <Polygon points="20,36 44,36 40,58 24,58" fill="#E05A47" />
+          <Path d="M24 44 L40 44 M26 51 L38 51" stroke="#B91C1C" strokeWidth={1.5} />
+          <Circle cx={32} cy={21} r={8} fill="#F2D399" />
+          <Polygon points="22,17 42,17 38,5 26,5" fill="#8A5A3C" />
+          <Rect x={19} y={16} width={26} height={3} rx={1} fill="#6B4A33" />
+          <Path d="M8 37 L3 42 M8 37 L2 37 M56 37 L61 42 M56 37 L62 37" stroke="#E5C45A" strokeWidth={2} strokeLinecap="round" />
+        </>
+      )}
+
+      {kind === "haystack" && (
+        <>
+          <Ellipse cx={32} cy={68} rx={25} ry={8} fill="#D4B040" />
+          <Path d="M8 68 Q10 40 32 30 Q54 40 56 68 Z" fill="#F0D26A" />
+          <Path d="M16 62 Q32 50 48 62 M20 52 Q32 42 44 52" stroke="#D4B040" strokeWidth={2} fill="none" />
         </>
       )}
     </Svg>
