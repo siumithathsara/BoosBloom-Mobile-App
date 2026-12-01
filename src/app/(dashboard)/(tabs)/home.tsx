@@ -82,7 +82,8 @@ export default function Home() {
     }, [load])
   )
 
-  const firstName = user?.displayName?.split(" ")[0] ?? "Hero"
+    const firstName =
+    (profile?.name ?? user?.displayName)?.split(" ")[0] ?? "Hero"
 
   if (profileLoading) {
     return (
