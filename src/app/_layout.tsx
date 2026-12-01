@@ -9,6 +9,7 @@ import { themes } from "@/constants/theme"
 import { LoaderProvider } from "@/context/LoaderContext"
 import { AuthProvider } from "@/context/AuthContext"
 import { GameProvider } from "@/context/GameContext"
+import { initNotifications } from "@/service/notify.service"
 
 export default function RootLayout() {
   const { colorScheme, setColorScheme } = useColorScheme()
@@ -18,7 +19,10 @@ export default function RootLayout() {
       .then((v) => {
         if (v === "light" || v === "dark" || v === "system") setColorScheme(v)
       })
-      .catch(() => {})
+      .catch(() => { })
+  }, [])
+  useEffect(() => {
+    initNotifications()
   }, [])
 
   return (

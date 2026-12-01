@@ -13,6 +13,7 @@ import { deleteBoss, getBosses } from "@/service/boss.service"
 import { Boss } from "@/types"
 import ScreenHeader from "@/components/ScreenHeader"
 import BossCard from "@/components/BossCard"
+import { cancelBossReminders } from "@/service/notify.service"
 
 export default function BossList() {
   const { user } = useAuth()
@@ -48,6 +49,7 @@ export default function BossList() {
         onPress: async () => {
           try {
             await deleteBoss(user!.uid, boss.id)
+            cancelBossReminders(boss.id)
             setBosses((prev) => prev.filter((b) => b.id !== boss.id))
           } catch {
             Alert.alert("Error", "Couldn't delete the boss.")

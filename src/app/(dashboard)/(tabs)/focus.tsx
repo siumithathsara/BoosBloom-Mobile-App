@@ -24,6 +24,7 @@ import { LEAVE_GRACE_SECONDS, SECONDS_PER_MINUTE } from "@/constants/config"
 import { formatMinutes, questXp } from "@/utils/xp"
 import ScreenHeader from "@/components/ScreenHeader"
 import Tree, { TreeKind } from "@/components/Tree"
+import { cancelBossReminders } from "@/service/notify.service"
 
 type Item = Quest & { bossTitle: string }
 type Phase = "idle" | "running" | "done" | "failed"
@@ -110,7 +111,7 @@ export default function Focus() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
     try {
       await failSession(uidRef.current, selRef.current)
-    } catch {}
+    } catch { }
   }
 
   const finish = async () => {
@@ -120,6 +121,7 @@ export default function Focus() {
     try {
       const r = await completeQuest(uidRef.current, selRef.current)
       setResult(r)
+      if (r.defeated && selRef.current) cancelBossReminders(selRef.current.bossId)
       setPhase("done")
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
     } catch {

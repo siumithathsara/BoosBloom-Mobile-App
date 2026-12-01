@@ -2,8 +2,10 @@ import { useEffect, useState } from "react"
 import {
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -27,6 +29,11 @@ import {
   xpForNextLevel
 } from "@/utils/xp"
 import Avatar from "@/components/Avatar"
+import {
+  getDailyReminder,
+  sendTestNotification,
+  setDailyReminder
+} from "@/service/notify.service"
 
 type Pref = "light" | "dark" | "system"
 
@@ -53,6 +60,7 @@ export default function Profile() {
 
   const [name, setName] = useState("")
   const [pref, setPref] = useState<Pref>("system")
+  const [daily, setDaily] = useState(false)
 
   useEffect(() => {
     if (profile) setName(profile.name)
@@ -63,7 +71,7 @@ export default function Profile() {
       .then((v) => {
         if (v === "light" || v === "dark" || v === "system") setPref(v)
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
   const choosePhoto = async (source: "camera" | "gallery") => {
@@ -115,7 +123,38 @@ export default function Profile() {
     setColorScheme(v)
     try {
       await AsyncStorage.setItem("theme", v)
-    } catch {}
+      useEffect(() => {
+        getDailyReminder().then(setDaily)
+      }, [])
+    } catch { }
+  }
+
+  const openSettingsAlert = () =>
+    Alert.alert(
+      "Notifications are off",
+      "Allow notifications in your phone settings to get reminders.",
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Open settings", onPress: () => Linking.openSettings() }
+      ]
+    )
+
+  const toggleDaily = async (on: boolean) => {
+    setDaily(on)
+    const ok = await setDailyReminder(on)
+    if (on && !ok) {
+      setDaily(false)
+      openSettingsAlert()
+    }
+  }
+
+  const handleTest = async () => {
+    const ok = await sendTestNotification()
+    if (ok) {
+      Alert.alert("Sent", "A test reminder will arrive in about 5 seconds.")
+    } else {
+      openSettingsAlert()
+    }
   }
 
   const handleLogout = () =>
@@ -193,9 +232,8 @@ export default function Profile() {
           <TouchableOpacity
             disabled={!canSave}
             onPress={handleSaveName}
-            className={`h-12 min-w-[76px] items-center justify-center rounded-xl px-4 ${
-              canSave ? "bg-primary" : "bg-line"
-            }`}
+            className={`h-12 min-w-[76px] items-center justify-center rounded-xl px-4 ${canSave ? "bg-primary" : "bg-line"
+              }`}
           >
             <Text className={canSave ? "font-bold text-white" : "font-bold text-muted"}>
               Save
@@ -231,6 +269,32 @@ export default function Profile() {
           </>
         )}
 
+        {/* Reminders */}
+        <Text className="mb-2 mt-5 text-lg font-bold text-ink">Reminders</Text>
+        <View className="rounded-2xl border border-line bg-card p-4">
+          <View className="flex-row items-center justify-between">
+            <View className="mr-3 flex-1">
+              <Text className="font-bold text-ink">Daily study reminder</Text>
+              <Text className="text-muted">Every day at 7:00 PM</Text>
+            </View>
+            <Switch
+              value={daily}
+              onValueChange={toggleDaily}
+              trackColor={{ true: "#10B981" }}
+            />
+          </View>
+          <Text className="mt-3 text-muted">
+            Boss deadline reminders are sent automatically the day before and on
+            the due date.
+          </Text>
+          <TouchableOpacity
+            onPress={handleTest}
+            className="mt-3 h-11 items-center justify-center rounded-xl border border-line"
+          >
+            <Text className="font-bold text-ink">Send a test reminder</Text>
+          </TouchableOpacity>
+        </View>
+
         {/* Theme */}
         <Text className="mb-2 mt-5 text-lg font-bold text-ink">Theme</Text>
         <View className="flex-row gap-2">
@@ -238,9 +302,8 @@ export default function Profile() {
             <TouchableOpacity
               key={o.value}
               onPress={() => chooseTheme(o.value)}
-              className={`h-11 flex-1 items-center justify-center rounded-xl border ${
-                pref === o.value ? "border-primary bg-primary" : "border-line bg-card"
-              }`}
+              className={`h-11 flex-1 items-center justify-center rounded-xl border ${pref === o.value ? "border-primary bg-primary" : "border-line bg-card"
+                }`}
             >
               <Text
                 className={

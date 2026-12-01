@@ -41,6 +41,12 @@
           "cameraPermission": "BossBloom uses your camera to take your profile picture."
         }
       ],
+      [
+        "expo-notifications",
+        {
+          "color": "#10B981"
+        }
+      ],
       "@react-native-community/datetimepicker"
     ],
     "experiments": {

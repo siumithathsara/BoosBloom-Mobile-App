@@ -18,6 +18,7 @@ import { useLoader } from "@/hooks/useLoader"
 import { createBoss, getBoss, updateBoss } from "@/service/boss.service"
 import { Boss } from "@/types"
 import { dailyTarget, dateStr, formatMinutes } from "@/utils/xp"
+import { scheduleBossReminders } from "@/service/notify.service"
 
 const presets = [
   { label: "Small task", hours: 2 },
@@ -84,10 +85,19 @@ export default function BossForm() {
     }
     try {
       showLoader()
+           let bossId = existing?.id
       if (existing) {
         await updateBoss(user!.uid, existing, title.trim(), dueDate, h)
       } else {
-        await createBoss(user!.uid, title.trim(), dueDate, h)
+        const ref = await createBoss(user!.uid, title.trim(), dueDate, h)
+        bossId = ref.id
+      }
+      if (bossId) {
+        await scheduleBossReminders({
+          id: bossId,
+          title: title.trim(),
+          dueDate
+        })
       }
       router.back()
     } catch {
