@@ -4,6 +4,7 @@ import {
   doc,
   getDoc,
   getDocs,
+  onSnapshot,
   orderBy,
   query,
   updateDoc,
@@ -66,3 +67,14 @@ export const deleteBoss = async (uid: string, id: string) => {
   batch.delete(bossDoc(uid, id))
   await batch.commit()
 }
+export const watchBosses = (
+  uid: string,
+  onData: (b: Boss[]) => void,
+  onError: () => void
+) =>
+  onSnapshot(
+    query(bossesRef(uid), orderBy("dueDate", "asc")),
+    (snap) =>
+      onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Boss)),
+    () => onError()
+  )

@@ -2,6 +2,7 @@ import { Redirect, Stack } from "expo-router"
 import { View } from "react-native"
 import { useAuth } from "@/hooks/useAuth"
 import { MenuProvider } from "@/context/MenuContext"
+import { AlertsProvider } from "@/context/AlertsContext"
 import SideMenu from "@/components/SideMenu"
 
 export default function DashboardLayout() {
@@ -12,10 +13,12 @@ export default function DashboardLayout() {
 
   return (
     <MenuProvider>
-      <View style={{ flex: 1 }}>
-        <Stack screenOptions={{ headerShown: false }} />
-        <SideMenu />
-      </View>
+      <AlertsProvider>
+        <View style={{ flex: 1 }}>
+          <Stack screenOptions={{ headerShown: false }} />
+          <SideMenu />
+        </View>
+      </AlertsProvider>
     </MenuProvider>
   )
 }

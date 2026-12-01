@@ -1,6 +1,6 @@
 import { Text, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import AvatarButton from "@/components/AvatarButton"
+import HeaderRight from "@/components/HeaderRight"
 
 type Props = { title: string; subtitle?: string }
 
@@ -16,7 +16,7 @@ export default function ScreenHeader({ title, subtitle }: Props) {
         <Text className="text-3xl font-bold text-ink">{title}</Text>
         {subtitle ? <Text className="text-muted">{subtitle}</Text> : null}
       </View>
-      <AvatarButton />
+      <HeaderRight />
     </View>
   )
 }

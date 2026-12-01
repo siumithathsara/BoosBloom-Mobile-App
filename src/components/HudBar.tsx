@@ -3,7 +3,7 @@ import { useColorScheme } from "nativewind"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Circle, Path } from "react-native-svg"
 import { palette } from "@/constants/theme"
-import AvatarButton from "@/components/AvatarButton"
+import HeaderRight from "@/components/HeaderRight"
 
 type Props = {
   name: string
@@ -94,7 +94,7 @@ export default function HudBar({
           </Text>
         </View>
 
-        <AvatarButton />
+        <HeaderRight />
       </View>
 
       <View className="mt-3 flex-row gap-2">
