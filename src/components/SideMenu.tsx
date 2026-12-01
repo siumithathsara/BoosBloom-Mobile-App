@@ -78,7 +78,6 @@ export default function SideMenu() {
     progress.value = withTiming(open ? 1 : 0, { duration: 250 })
   }, [open])
 
-  // Android back button එකෙන් menu එක වහනවා
   useEffect(() => {
     if (!open) return
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
