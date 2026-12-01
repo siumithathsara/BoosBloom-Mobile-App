@@ -39,13 +39,20 @@ export const isDecor = (t: string): t is DecorKind => t in DECOR
 
 export const FENCES: Record<
   FenceStyle,
-  { name: string; price: number; wood: string; rail: string; cap: string }
+  {
+    name: string
+    price: number
+    minLevel: number
+    wood: string
+    rail: string
+    cap: string
+  }
 > = {
-  wood: { name: "Wooden", price: 0, wood: "#A67C52", rail: "#B98B5E", cap: "#C99A68" },
-  bamboo: { name: "Bamboo", price: 30, wood: "#C8B560", rail: "#D9C97A", cap: "#E8DB93" },
-  stone: { name: "Stone", price: 40, wood: "#8E98A3", rail: "#A7B0BA", cap: "#C3CBD3" },
-  hedge: { name: "Hedge", price: 50, wood: "#3F8F55", rail: "#4FA566", cap: "#6FCF97" },
-  white: { name: "White picket", price: 60, wood: "#E8E2D5", rail: "#F4EFE4", cap: "#FFFFFF" },
-  iron: { name: "Iron", price: 90, wood: "#374151", rail: "#4B5563", cap: "#6B7280" },
-  gold: { name: "Golden", price: 120, wood: "#C9962B", rail: "#E8B84A", cap: "#FFE08A" }
+  wood: { name: "Wooden", price: 0, minLevel: 1, wood: "#A67C52", rail: "#B98B5E", cap: "#C99A68" },
+  bamboo: { name: "Bamboo", price: 30, minLevel: 1, wood: "#C8B560", rail: "#D9C97A", cap: "#E8DB93" },
+  stone: { name: "Stone", price: 40, minLevel: 2, wood: "#8E98A3", rail: "#A7B0BA", cap: "#C3CBD3" },
+  hedge: { name: "Hedge", price: 50, minLevel: 2, wood: "#3F8F55", rail: "#4FA566", cap: "#6FCF97" },
+  white: { name: "White picket", price: 60, minLevel: 3, wood: "#E8E2D5", rail: "#F4EFE4", cap: "#FFFFFF" },
+  iron: { name: "Iron", price: 90, minLevel: 3, wood: "#374151", rail: "#4B5563", cap: "#6B7280" },
+  gold: { name: "Golden", price: 120, minLevel: 4, wood: "#C9962B", rail: "#E8B84A", cap: "#FFE08A" }
 }

@@ -34,6 +34,10 @@ export const chooseFence = (uid: string, style: FenceStyle) =>
       return
     }
 
+    if (levelOf(data.gardenLevel) < FENCES[style].minLevel) {
+      throw new Error("level-too-low")
+    }
+
     const coins: number = data.coins ?? 0
     const price = FENCES[style].price
     if (coins < price) throw new Error("not-enough-coins")

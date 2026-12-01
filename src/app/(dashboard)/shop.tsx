@@ -65,10 +65,15 @@ export default function Shop() {
   const current = profile?.fenceStyle ?? "wood"
   const gardenLevel = levelOf(profile?.gardenLevel)
 
-  const fail = (e: any) =>
-    e?.message === "not-enough-coins"
-      ? Alert.alert("Not enough coins", "Finish more focus sessions to earn coins.")
-      : Alert.alert("Error", "Couldn't complete the purchase. Try again.")
+  const fail = (e: any) => {
+    if (e?.message === "not-enough-coins") {
+      Alert.alert("Not enough coins", "Finish more focus sessions to earn coins.")
+    } else if (e?.message === "level-too-low") {
+      Alert.alert("Garden too small", "Expand your garden in the Land tab to unlock this.")
+    } else {
+      Alert.alert("Error", "Couldn't complete the purchase. Try again.")
+    }
+  }
 
   const handleDecor = async (kind: DecorKind) => {
     if (!user || busy) return
@@ -106,7 +111,7 @@ export default function Shop() {
     try {
       await upgradeGarden(user.uid)
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      Alert.alert("Garden expanded!", "You have more room for trees and decorations.", [
+      Alert.alert("Garden expanded!", "You have more room, and new fences are unlocked.", [
         { text: "Later", style: "cancel" },
         { text: "See it", onPress: () => router.push("/garden" as any) }
       ])
@@ -202,38 +207,58 @@ export default function Shop() {
             const f = FENCES[s]
             const has = owned.includes(s)
             const inUse = current === s
+            const locked = !has && gardenLevel < f.minLevel
             const affordable = coins >= f.price
+            const canBuy = !has && !locked && affordable
+            const needName = GARDEN_LEVELS[f.minLevel - 1].name
+
             return (
               <View
                 key={s}
                 className="mb-3 flex-row items-center rounded-2xl border border-line bg-card p-4"
               >
-                <FencePreview style={s} />
+                <View style={{ opacity: locked ? 0.45 : 1 }}>
+                  <FencePreview style={s} />
+                </View>
                 <View className="ml-4 flex-1">
                   <Text className="font-bold text-ink">{f.name}</Text>
-                  <Text className="text-muted">
-                    {has ? "Owned" : `${f.price} coins`}
+                  <Text className={locked ? "text-boss" : "text-muted"}>
+                    {has
+                      ? "Owned"
+                      : locked
+                        ? `Needs ${needName}`
+                        : `${f.price} coins`}
                   </Text>
                 </View>
                 <TouchableOpacity
-                  disabled={inUse || busy !== null || (!has && !affordable)}
+                  disabled={inUse || busy !== null || locked || (!has && !affordable)}
                   onPress={() => handleFence(s)}
                   className={`h-11 min-w-[84px] items-center justify-center rounded-xl px-4 ${
                     inUse
                       ? "border border-line"
-                      : !has && !affordable
-                        ? "bg-line"
-                        : "bg-primary"
+                      : has || canBuy
+                        ? "bg-primary"
+                        : "bg-line"
                   }`}
                 >
                   <Text
                     className={
-                      inUse || (!has && !affordable)
-                        ? "font-bold text-muted"
-                        : "font-bold text-white"
+                      has && !inUse
+                        ? "font-bold text-white"
+                        : canBuy
+                          ? "font-bold text-white"
+                          : "font-bold text-muted"
                     }
                   >
-                    {inUse ? "In use" : has ? "Use" : "Buy"}
+                    {inUse
+                      ? "In use"
+                      : has
+                        ? "Use"
+                        : locked
+                          ? "Locked"
+                          : affordable
+                            ? "Buy"
+                            : `Need ${f.price - coins}`}
                   </Text>
                 </TouchableOpacity>
               </View>
