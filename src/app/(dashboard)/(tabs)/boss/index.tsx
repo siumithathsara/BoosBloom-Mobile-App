@@ -26,7 +26,9 @@ export default function BossList() {
     if (!user) return
     try {
       setError("")
-      setBosses(await getBosses(user.uid))
+      const list = await getBosses(user.uid)
+      const done = (b: Boss) => (b.status === "defeated" || b.hp <= 0 ? 1 : 0)
+      setBosses([...list].sort((a, b) => done(a) - done(b)))
     } catch {
       setError("Couldn't load your bosses.")
     } finally {

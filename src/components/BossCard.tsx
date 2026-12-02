@@ -10,36 +10,46 @@ type Props = {
 }
 
 export default function BossCard({ boss, onOpen, onEdit, onDelete }: Props) {
+  const defeated = boss.status === "defeated" || boss.hp <= 0
   const pct = boss.maxHp > 0 ? Math.round((boss.hp / boss.maxHp) * 100) : 0
   const days = daysLeft(boss.dueDate)
-  const overdue = days < 0
+  const overdue = !defeated && days < 0
   const date = new Date(boss.dueDate + "T12:00:00").toLocaleDateString(
     undefined,
     { month: "short", day: "numeric" }
   )
-  const active = boss.status === "active" && boss.hp > 0
 
   return (
-    <View className="mb-3 rounded-2xl border border-line bg-card p-4">
+    <View
+      className={`mb-3 rounded-2xl border bg-card p-4 ${
+        defeated ? "border-primary" : "border-line"
+      }`}
+    >
       <TouchableOpacity onPress={onOpen} activeOpacity={0.7}>
         <Text className="text-lg font-bold text-ink">{boss.title}</Text>
-        <Text className={overdue ? "text-boss" : "text-muted"}>
-          Due {date} ·{" "}
-          {overdue ? `${-days} days overdue` : `${days} days left`}
-        </Text>
+
+        {defeated ? (
+          <Text className="font-bold text-primary">Defeated</Text>
+        ) : (
+          <Text className={overdue ? "text-boss" : "text-muted"}>
+            Due {date} ·{" "}
+            {overdue ? `${-days} days overdue` : `${days} days left`}
+          </Text>
+        )}
 
         <View className="mt-3 h-2 overflow-hidden rounded-full bg-line">
           <View
             className="h-2 rounded-full bg-boss"
-            style={{ width: `${pct}%` }}
+            style={{ width: `${defeated ? 0 : pct}%` }}
           />
         </View>
         <Text className="mt-1 text-muted">
-          {active
-            ? `${formatMinutes(boss.hp)} of study left`
-            : "Defeated"}
+          {defeated
+            ? "All study done. Great work!"
+            : `${formatMinutes(boss.hp)} of study left`}
         </Text>
-        {active && !overdue && (
+
+        {!defeated && !overdue && (
           <Text className="mt-1 font-bold text-primary">
             About {formatMinutes(dailyTarget(boss.hp, boss.dueDate))} per day to
             win on time
@@ -48,12 +58,14 @@ export default function BossCard({ boss, onOpen, onEdit, onDelete }: Props) {
       </TouchableOpacity>
 
       <View className="mt-3 flex-row gap-2">
-        <TouchableOpacity
-          onPress={onEdit}
-          className="h-11 flex-1 items-center justify-center rounded-xl border border-line"
-        >
-          <Text className="font-bold text-ink">Edit</Text>
-        </TouchableOpacity>
+        {!defeated && (
+          <TouchableOpacity
+            onPress={onEdit}
+            className="h-11 flex-1 items-center justify-center rounded-xl border border-line"
+          >
+            <Text className="font-bold text-ink">Edit</Text>
+          </TouchableOpacity>
+        )}
         <TouchableOpacity
           onPress={onDelete}
           className="h-11 flex-1 items-center justify-center rounded-xl border border-boss"
