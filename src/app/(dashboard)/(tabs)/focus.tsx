@@ -20,7 +20,11 @@ import {
   failSession
 } from "@/service/game.service"
 import { Quest } from "@/types"
-import { LEAVE_GRACE_SECONDS, SECONDS_PER_MINUTE } from "@/constants/config"
+import {
+  LEAVE_GRACE_SECONDS,
+  isDemoMode,
+  secondsPerMinute
+} from "@/constants/config"
 import { formatMinutes, questXp } from "@/utils/xp"
 import ScreenHeader from "@/components/ScreenHeader"
 import Tree, { TreeKind } from "@/components/Tree"
@@ -50,6 +54,7 @@ export default function Focus() {
   const [phase, setPhase] = useState<Phase>("idle")
   const [endAt, setEndAt] = useState(0)
   const [now, setNow] = useState(Date.now())
+  const [spm, setSpm] = useState(60)
   const [selected, setSelected] = useState<Item | null>(null)
   const [result, setResult] = useState<FocusResult | null>(null)
 
@@ -97,7 +102,9 @@ export default function Focus() {
     leftAt.current = null
     const t = Date.now()
     setNow(t)
-    setEndAt(t + item.minutes * SECONDS_PER_MINUTE * 1000)
+    const s = secondsPerMinute()
+    setSpm(s)
+    setEndAt(t + item.minutes * s * 1000)
     setPhase("running")
     activateKeepAwakeAsync("focus")
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -168,15 +175,20 @@ export default function Focus() {
     load()
   }
 
-  const total = selected
-    ? selected.minutes * SECONDS_PER_MINUTE * 1000
-    : 1
+  const total = selected ? selected.minutes * spm * 1000 : 1
   const remaining = Math.max(endAt - now, 0)
   const progress = Math.min(1 - remaining / total, 1)
 
   return (
     <View className="flex-1 bg-bg">
-      <ScreenHeader title="Focus" subtitle="Stay focused. Grow your tree." />
+      <ScreenHeader
+        title="Focus"
+        subtitle={
+          isDemoMode()
+            ? "Demo mode: 1 minute = 1 second"
+            : "Stay focused. Grow your tree."
+        }
+      />
 
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 40 }}>
         {phase === "idle" &&

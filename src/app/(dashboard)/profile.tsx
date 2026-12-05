@@ -34,6 +34,7 @@ import {
   sendTestNotification,
   setDailyReminder
 } from "@/service/notify.service"
+import { isDemoMode, setDemoMode } from "@/constants/config"
 
 type Pref = "light" | "dark" | "system"
 
@@ -61,6 +62,7 @@ export default function Profile() {
   const [name, setName] = useState("")
   const [pref, setPref] = useState<Pref>("system")
   const [daily, setDaily] = useState(false)
+  const [demo, setDemo] = useState(isDemoMode())
 
   useEffect(() => {
     if (profile) setName(profile.name)
@@ -293,6 +295,28 @@ export default function Profile() {
           >
             <Text className="font-bold text-ink">Send a test reminder</Text>
           </TouchableOpacity>
+        </View>
+
+        {/* Demo mode */}
+        <Text className="mb-2 mt-5 text-lg font-bold text-ink">Demo mode</Text>
+        <View className="rounded-2xl border border-line bg-card p-4">
+          <View className="flex-row items-center justify-between">
+            <View className="mr-3 flex-1">
+              <Text className="font-bold text-ink">Fast focus timer</Text>
+              <Text className="text-muted">
+                1 minute counts as 1 second, for demos. Turns off when you
+                close the app.
+              </Text>
+            </View>
+            <Switch
+              value={demo}
+              onValueChange={(v) => {
+                setDemo(v)
+                setDemoMode(v)
+              }}
+              trackColor={{ true: "#10B981" }}
+            />
+          </View>
         </View>
 
         {/* Theme */}
