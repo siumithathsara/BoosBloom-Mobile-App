@@ -1,17 +1,17 @@
-import { useLoader } from "@/hooks/useLoader"
-import { resetPassword } from "@/service/auth.service"
-import { authErrorMessage } from "@/utils/authError"
-import { useRouter } from "expo-router"
 import { useState } from "react"
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    Text,
-    TextInput,
-    TouchableOpacity
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TouchableOpacity
 } from "react-native"
+import { useRouter } from "expo-router"
+import { resetPassword } from "@/service/auth.service"
+import { useLoader } from "@/hooks/useLoader"
+import { authErrorMessage } from "@/utils/authError"
+import AuthInput from "@/components/AuthInput"
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("")
@@ -52,11 +52,9 @@ export default function ForgotPassword() {
           Enter your email and we'll send you a link to reset your password.
         </Text>
 
-        <Text className="mb-1 text-ink">Email</Text>
-        <TextInput
-          className="mb-6 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
+        <AuthInput
+          label="Email"
           placeholder="you@example.com"
-          placeholderTextColor="#94A3B8"
           autoCapitalize="none"
           keyboardType="email-address"
           value={email}
@@ -65,12 +63,15 @@ export default function ForgotPassword() {
 
         <TouchableOpacity
           onPress={handleSend}
-          className="items-center rounded-xl bg-primary py-4"
+          className="mt-2 items-center rounded-xl bg-primary py-4"
         >
           <Text className="text-base font-bold text-white">Send reset link</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.back()} className="mt-6 items-center">
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="mt-6 h-11 items-center justify-center"
+        >
           <Text className="font-bold text-primary">Back to login</Text>
         </TouchableOpacity>
       </ScrollView>
