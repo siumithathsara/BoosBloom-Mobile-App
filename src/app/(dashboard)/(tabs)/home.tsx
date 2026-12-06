@@ -1,13 +1,8 @@
-import { useCallback, useState } from "react"
-import {
-  ActivityIndicator,
-  RefreshControl,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View
-} from "react-native"
-import { useFocusEffect, useRouter } from "expo-router"
+import BossMonster, { moodFor } from "@/components/BossMonster"
+import { treeKind } from "@/components/GardenWorld"
+import HudBar from "@/components/HudBar"
+import TreeSprite from "@/components/TreeSprite"
+import { isDecor } from "@/constants/shop"
 import { useAuth } from "@/hooks/useAuth"
 import { useGame } from "@/hooks/useGame"
 import { getBosses } from "@/service/boss.service"
@@ -15,19 +10,24 @@ import { getOpenQuests } from "@/service/quest.service"
 import { getTrees } from "@/service/tree.service"
 import { Boss, Quest, Tree as TreeData } from "@/types"
 import {
-  currentStreak,
-  dailyTarget,
-  daysLeft,
-  formatMinutes,
-  levelTitle,
-  questXp,
-  xpForNextLevel
+    currentStreak,
+    dailyTarget,
+    daysLeft,
+    formatMinutes,
+    levelTitle,
+    questXp,
+    xpForNextLevel
 } from "@/utils/xp"
-import HudBar from "@/components/HudBar"
-import BossMonster, { moodFor } from "@/components/BossMonster"
-import TreeSprite from "@/components/TreeSprite"
-import { treeKind } from "@/components/GardenWorld"
-import { isDecor } from "@/constants/shop"
+import { useFocusEffect, useRouter } from "expo-router"
+import { useCallback, useState } from "react"
+import {
+    ActivityIndicator,
+    RefreshControl,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View
+} from "react-native"
 
 type QuestItem = Quest & { bossTitle: string }
 
@@ -110,7 +110,7 @@ export default function Home() {
   const recent = grown.slice(-5).reverse()
 
   return (
-    <View className="flex-1 bg-bg">
+    <View className="flex-1">
       <HudBar
         name={firstName}
         title={levelTitle(profile.level)}
@@ -141,7 +141,7 @@ export default function Home() {
             <Text className="mb-3 text-muted">{error}</Text>
             <TouchableOpacity
               onPress={load}
-              className="h-11 justify-center rounded-xl border border-line px-6"
+              className="h-11 justify-center rounded-xl border border-line/40 px-6"
             >
               <Text className="font-bold text-ink">Try again</Text>
             </TouchableOpacity>
@@ -150,7 +150,7 @@ export default function Home() {
           <>
             {/* Boss arena */}
             {boss ? (
-              <View className="mb-5 items-center rounded-3xl border border-boss bg-card p-5">
+              <View className="mb-5 items-center rounded-3xl border border-boss bg-card/60 p-5">
                 <Text className="font-bold text-boss">BOSS</Text>
                 <Text className="text-center text-2xl font-bold text-ink">
                   {boss.title}
@@ -169,7 +169,7 @@ export default function Home() {
                   <BossMonster mood={mood} size={170} />
                 </View>
 
-                <View className="h-4 w-full overflow-hidden rounded-full bg-line">
+                <View className="h-4 w-full overflow-hidden rounded-full bg-line/30">
                   <View
                     className="h-4 rounded-full bg-boss"
                     style={{ width: `${bossPct}%` }}
@@ -207,7 +207,7 @@ export default function Home() {
                 </TouchableOpacity>
               </View>
             ) : (
-              <View className="mb-5 items-center rounded-3xl border border-line bg-card p-6">
+              <View className="mb-5 items-center rounded-3xl border border-line/40 bg-card/60 p-6">
                 <Text className="text-xl font-bold text-ink">
                   No boss in sight
                 </Text>
@@ -239,7 +239,7 @@ export default function Home() {
                       key={q.id}
                       activeOpacity={0.8}
                       onPress={() => router.push("/focus" as any)}
-                      className="mr-3 w-56 rounded-2xl border border-line bg-card p-4"
+                      className="mr-3 w-56 rounded-2xl border border-line/40 bg-card/60 p-4"
                     >
                       <Text className="font-bold text-ink" numberOfLines={2}>
                         {q.title}
@@ -266,7 +266,7 @@ export default function Home() {
             <TouchableOpacity
               activeOpacity={0.8}
               onPress={() => router.push("/garden" as any)}
-              className="rounded-2xl border border-line bg-card p-4"
+              className="rounded-2xl border border-line/40 bg-card/60 p-4"
             >
               {recent.length === 0 ? (
                 <Text className="text-muted">

@@ -1,12 +1,12 @@
-import { Text, TouchableOpacity, View } from "react-native"
-import { Quest } from "@/types"
-import { formatMinutes } from "@/utils/xp"
+import { Quest } from "@/types";
+import { formatMinutes } from "@/utils/xp";
+import { Text, TouchableOpacity, View } from "react-native";
 
 type Props = { quest: Quest; onEdit: () => void; onDelete: () => void }
 
 export default function QuestItem({ quest, onEdit, onDelete }: Props) {
   return (
-    <View className="mb-3 rounded-2xl border border-line bg-card p-4">
+    <View className="mb-3 rounded-2xl border border-line/40 bg-card/60 p-4">
       <View className="flex-row items-center justify-between">
         <View className="flex-1 pr-3">
           <Text
@@ -31,7 +31,7 @@ export default function QuestItem({ quest, onEdit, onDelete }: Props) {
         <View className="mt-3 flex-row gap-2">
           <TouchableOpacity
             onPress={onEdit}
-            className="h-11 flex-1 items-center justify-center rounded-xl border border-line"
+            className="h-11 flex-1 items-center justify-center rounded-xl border border-line/40"
           >
             <Text className="font-bold text-ink">Edit</Text>
           </TouchableOpacity>

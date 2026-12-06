@@ -1,24 +1,24 @@
 import { useEffect, useState } from "react"
 
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from "react-native"
-import { useLocalSearchParams, useRouter } from "expo-router"
-import { DateTimePickerAndroid } from "@react-native-community/datetimepicker"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useAuth } from "@/hooks/useAuth"
 import { useLoader } from "@/hooks/useLoader"
 import { createBoss, getBoss, updateBoss } from "@/service/boss.service"
+import { scheduleBossReminders } from "@/service/notify.service"
 import { Boss } from "@/types"
 import { dailyTarget, dateStr, formatMinutes } from "@/utils/xp"
-import { scheduleBossReminders } from "@/service/notify.service"
+import { DateTimePickerAndroid } from "@react-native-community/datetimepicker"
+import { useLocalSearchParams, useRouter } from "expo-router"
+import {
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 const presets = [
   { label: "Small task", hours: 2 },
@@ -109,7 +109,7 @@ export default function BossForm() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
@@ -129,7 +129,7 @@ export default function BossForm() {
 
         <Text className="mb-1 text-ink">Assignment / exam name</Text>
         <TextInput
-          className="mb-4 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+          className="mb-4 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
           placeholder="e.g. AMD Final Project"
           placeholderTextColor="#94A3B8"
           value={title}
@@ -139,7 +139,7 @@ export default function BossForm() {
         <Text className="mb-1 text-ink">Due date</Text>
         <TouchableOpacity
           onPress={pickDate}
-          className="mb-4 rounded-xl border border-line bg-card px-4 py-3"
+          className="mb-4 rounded-xl border border-line/40 bg-card/60 px-4 py-3"
         >
           <Text className={dueDate ? "text-ink" : "text-muted"}>
             {dueDate || "Pick a date"}
@@ -155,7 +155,7 @@ export default function BossForm() {
               className={`h-11 justify-center rounded-xl border px-4 ${
                 hoursNum === p.hours
                   ? "border-primary bg-primary"
-                  : "border-line bg-card"
+                  : "border-line/40 bg-card/60"
               }`}
             >
               <Text
@@ -169,7 +169,7 @@ export default function BossForm() {
           ))}
         </View>
         <TextInput
-          className="mb-1 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+          className="mb-1 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
           placeholder="Or type your own, e.g. 10"
           placeholderTextColor="#94A3B8"
           keyboardType="numeric"

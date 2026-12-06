@@ -1,9 +1,9 @@
-import { Text, TouchableOpacity, View } from "react-native"
+import HeaderRight from "@/components/HeaderRight"
+import { palette } from "@/constants/theme"
 import { useColorScheme } from "nativewind"
+import { Text, TouchableOpacity, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Circle, Path } from "react-native-svg"
-import { palette } from "@/constants/theme"
-import HeaderRight from "@/components/HeaderRight"
 
 type Props = {
   name: string
@@ -32,7 +32,7 @@ const Pill = ({
     disabled={!onPress}
     onPress={onPress}
     activeOpacity={0.7}
-    className="h-11 flex-row items-center gap-2 rounded-full border border-line bg-card px-3"
+    className="h-11 flex-row items-center gap-2 rounded-full border border-line/40 bg-card/60 px-3"
   >
     {icon}
     <Text className="font-bold text-ink">{value}</Text>

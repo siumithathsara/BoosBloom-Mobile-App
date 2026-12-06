@@ -1,16 +1,16 @@
-import { useState } from "react"
-import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native"
-import { useRouter } from "expo-router"
-import * as Haptics from "expo-haptics"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import Svg, { Rect } from "react-native-svg"
+import Decor from "@/components/Decor"
+import ShopIcon from "@/components/ShopIcon"
+import { GARDEN_LEVELS, levelOf } from "@/constants/garden"
+import { DECOR, DecorKind, FENCES, FenceStyle } from "@/constants/shop"
 import { useAuth } from "@/hooks/useAuth"
 import { useGame } from "@/hooks/useGame"
 import { buyDecor, chooseFence, upgradeGarden } from "@/service/shop.service"
-import { DECOR, DecorKind, FENCES, FenceStyle } from "@/constants/shop"
-import { GARDEN_LEVELS, levelOf } from "@/constants/garden"
-import Decor from "@/components/Decor"
-import ShopIcon from "@/components/ShopIcon"
+import * as Haptics from "expo-haptics"
+import { useRouter } from "expo-router"
+import { useState } from "react"
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import Svg, { Rect } from "react-native-svg"
 
 type Tab = "decor" | "fences" | "land"
 
@@ -123,7 +123,7 @@ export default function Shop() {
   }
 
   return (
-    <View className="flex-1 bg-bg">
+    <View className="flex-1">
       <View
         className="flex-row items-center justify-between px-5 pb-2"
         style={{ paddingTop: insets.top + 12 }}
@@ -134,7 +134,7 @@ export default function Shop() {
         >
           <Text className="font-bold text-primary">← Back</Text>
         </TouchableOpacity>
-        <View className="h-10 flex-row items-center rounded-full border border-line bg-card px-4">
+        <View className="h-10 flex-row items-center rounded-full border border-line/40 bg-card/60 px-4">
           <Text className="font-bold text-gold">{coins} coins</Text>
         </View>
       </View>
@@ -147,7 +147,7 @@ export default function Shop() {
         </View>
       </View>
 
-      <View className="mx-5 my-4 flex-row rounded-2xl border border-line bg-card p-1">
+      <View className="mx-5 my-4 flex-row rounded-2xl border border-line/40 bg-card/60 p-1">
         {(
           [
             ["decor", "Decor"],
@@ -178,7 +178,7 @@ export default function Shop() {
               return (
                 <View
                   key={k}
-                  className="mb-3 w-[48%] items-center rounded-2xl border border-line bg-card p-4"
+                  className="mb-3 w-[48%] items-center rounded-2xl border border-line/40 bg-card/60 p-4"
                 >
                   <Decor kind={k} size={72} />
                   <Text className="mt-2 font-bold text-ink">{d.name}</Text>
@@ -187,7 +187,7 @@ export default function Shop() {
                     disabled={busy !== null || !affordable}
                     onPress={() => handleDecor(k)}
                     className={`h-11 w-full items-center justify-center rounded-xl ${
-                      affordable ? "bg-primary" : "bg-line"
+                      affordable ? "bg-primary" : "bg-line/30"
                     }`}
                   >
                     <Text
@@ -215,7 +215,7 @@ export default function Shop() {
             return (
               <View
                 key={s}
-                className="mb-3 flex-row items-center rounded-2xl border border-line bg-card p-4"
+                className="mb-3 flex-row items-center rounded-2xl border border-line/40 bg-card/60 p-4"
               >
                 <View style={{ opacity: locked ? 0.45 : 1 }}>
                   <FencePreview style={s} />
@@ -235,10 +235,10 @@ export default function Shop() {
                   onPress={() => handleFence(s)}
                   className={`h-11 min-w-[84px] items-center justify-center rounded-xl px-4 ${
                     inUse
-                      ? "border border-line"
+                      ? "border border-line/40"
                       : has || canBuy
                         ? "bg-primary"
-                        : "bg-line"
+                        : "bg-line/30"
                   }`}
                 >
                   <Text
@@ -273,7 +273,7 @@ export default function Shop() {
             return (
               <View
                 key={g.level}
-                className="mb-3 flex-row items-center rounded-2xl border border-line bg-card p-4"
+                className="mb-3 flex-row items-center rounded-2xl border border-line/40 bg-card/60 p-4"
               >
                 <LandPreview half={g.half} top={g.top} />
                 <View className="ml-4 flex-1">
@@ -291,7 +291,7 @@ export default function Shop() {
                     disabled={!isNext || busy !== null || !affordable}
                     onPress={handleLand}
                     className={`h-11 min-w-[96px] items-center justify-center rounded-xl px-4 ${
-                      isNext && affordable ? "bg-primary" : "bg-line"
+                      isNext && affordable ? "bg-primary" : "bg-line/30"
                     }`}
                   >
                     <Text

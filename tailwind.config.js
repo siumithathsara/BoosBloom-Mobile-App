@@ -8,6 +8,7 @@ module.exports = {
       colors: {
         bg: "rgb(var(--color-bg) / <alpha-value>)",
         card: "rgb(var(--color-card) / <alpha-value>)",
+        solid: "rgb(var(--color-solid) / <alpha-value>)",
         line: "rgb(var(--color-line) / <alpha-value>)",
         primary: "rgb(var(--color-primary) / <alpha-value>)",
         xp: "rgb(var(--color-xp) / <alpha-value>)",

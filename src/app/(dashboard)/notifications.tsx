@@ -1,9 +1,9 @@
+import { useAlerts } from "@/hooks/useAlerts"
+import * as Notifications from "expo-notifications"
+import { useFocusEffect, useRouter } from "expo-router"
 import { useCallback, useState } from "react"
 import { ScrollView, Text, TouchableOpacity, View } from "react-native"
-import { useFocusEffect, useRouter } from "expo-router"
-import * as Notifications from "expo-notifications"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
-import { useAlerts } from "@/hooks/useAlerts"
 
 type Scheduled = { id: string; title: string; body: string; when: string }
 
@@ -63,7 +63,7 @@ export default function NotificationsScreen() {
   )
 
   return (
-    <View className="flex-1 bg-bg">
+    <View className="flex-1">
       <ScrollView
         contentContainerStyle={{
           paddingHorizontal: 20,
@@ -84,7 +84,7 @@ export default function NotificationsScreen() {
           Needs attention
         </Text>
         {alerts.length === 0 ? (
-          <View className="rounded-2xl border border-line bg-card p-4">
+          <View className="rounded-2xl border border-line/40 bg-card/60 p-4">
             <Text className="font-bold text-ink">All clear</Text>
             <Text className="text-muted">
               No deadlines close by and your streak is safe.
@@ -96,7 +96,7 @@ export default function NotificationsScreen() {
               key={a.id}
               activeOpacity={0.8}
               onPress={() => a.route && router.push(a.route as any)}
-              className="mb-3 flex-row overflow-hidden rounded-2xl border border-line bg-card"
+              className="mb-3 flex-row overflow-hidden rounded-2xl border border-line/40 bg-card/60"
             >
               <View className={`w-1.5 ${bar[a.severity]}`} />
               <View className="flex-1 p-4">
@@ -119,7 +119,7 @@ export default function NotificationsScreen() {
           scheduled.map((s) => (
             <View
               key={s.id}
-              className="mb-3 rounded-2xl border border-line bg-card p-4"
+              className="mb-3 rounded-2xl border border-line/40 bg-card/60 p-4"
             >
               <Text className="font-bold text-ink">{s.title}</Text>
               <Text className="mt-1 text-muted">{s.body}</Text>

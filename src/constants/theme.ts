@@ -2,41 +2,48 @@ import { vars } from "nativewind"
 
 export const themes = {
   light: vars({
-    "--color-bg": "247 245 238",
+    "--color-bg": "232 245 236",
     "--color-card": "255 255 255",
-    "--color-line": "230 225 211",
-    "--color-primary": "46 125 91",
+    "--color-solid": "246 252 248",
+    "--color-line": "60 110 85",
+    "--color-primary": "31 138 91",
     "--color-xp": "108 92 231",
-    "--color-gold": "245 158 11",
+    "--color-gold": "180 83 9",
     "--color-boss": "225 29 72",
-    "--color-ink": "30 41 59",
-    "--color-muted": "100 116 139"
+    "--color-ink": "18 48 31",
+    "--color-muted": "79 107 92"
   }),
   dark: vars({
-    "--color-bg": "15 23 42",
-    "--color-card": "30 41 59",
-    "--color-line": "51 65 85",
+    "--color-bg": "11 42 32",
+    "--color-card": "30 70 54",
+    "--color-solid": "14 51 38",
+    "--color-line": "150 220 190",
     "--color-primary": "16 185 129",
     "--color-xp": "139 92 246",
     "--color-gold": "251 191 36",
     "--color-boss": "244 63 94",
-    "--color-ink": "248 250 252",
-    "--color-muted": "148 163 184"
+    "--color-ink": "241 248 244",
+    "--color-muted": "163 191 178"
   })
 }
+
 export const palette = {
   light: {
-    bg: "#F7F5EE",
+    bg: "#E8F5EC",
     card: "#FFFFFF",
-    line: "#E6E1D3",
-    primary: "#2E7D5B",
-    muted: "#64748B"
+    line: "rgba(60,110,85,0.30)",
+    primary: "#1F8A5B",
+    muted: "#4F6B5C",
+    tab: "rgba(240,249,243,0.94)",
+    gradient: ["#F0FAF3", "#D6EEDF", "#C2E6D0"] as const
   },
   dark: {
-    bg: "#0F172A",
-    card: "#1E293B",
-    line: "#334155",
+    bg: "#0B2A20",
+    card: "#1E4636",
+    line: "rgba(150,220,190,0.30)",
     primary: "#10B981",
-    muted: "#94A3B8"
+    muted: "#A3BFB2",
+    tab: "rgba(11,42,32,0.94)",
+    gradient: ["#071F18", "#0C3628", "#0B2E33"] as const
   }
 }

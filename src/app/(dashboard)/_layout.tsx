@@ -15,7 +15,12 @@ export default function DashboardLayout() {
     <MenuProvider>
       <AlertsProvider>
         <View style={{ flex: 1 }}>
-          <Stack screenOptions={{ headerShown: false }} />
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: "transparent" }
+            }}
+          />
           <SideMenu />
         </View>
       </AlertsProvider>

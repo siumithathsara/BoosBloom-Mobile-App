@@ -1,29 +1,29 @@
-import { useCallback, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  ScrollView,
-  Text,
-  TouchableOpacity,
-  View
-} from "react-native"
-import { useFocusEffect, useRouter } from "expo-router"
-import * as Haptics from "expo-haptics"
-import { useAuth } from "@/hooks/useAuth"
-import { useGame } from "@/hooks/useGame"
-import {
-  deleteTree,
-  getTrees,
-  placeTree,
-  unplaceTree
-} from "@/service/tree.service"
-import { Tree as TreeData } from "@/types"
-import { DECOR, FenceStyle, isDecor } from "@/constants/shop"
-import { boundsFor, levelOf } from "@/constants/garden"
+import GardenWorld, { clampPos, treeKind } from "@/components/GardenWorld"
 import ScreenHeader from "@/components/ScreenHeader"
 import ShopIcon from "@/components/ShopIcon"
 import TreeSprite from "@/components/TreeSprite"
-import GardenWorld, { clampPos, treeKind } from "@/components/GardenWorld"
+import { boundsFor, levelOf } from "@/constants/garden"
+import { DECOR, FenceStyle, isDecor } from "@/constants/shop"
+import { useAuth } from "@/hooks/useAuth"
+import { useGame } from "@/hooks/useGame"
+import {
+    deleteTree,
+    getTrees,
+    placeTree,
+    unplaceTree
+} from "@/service/tree.service"
+import { Tree as TreeData } from "@/types"
+import * as Haptics from "expo-haptics"
+import { useFocusEffect, useRouter } from "expo-router"
+import { useCallback, useState } from "react"
+import {
+    ActivityIndicator,
+    Alert,
+    ScrollView,
+    Text,
+    TouchableOpacity,
+    View
+} from "react-native"
 
 export default function Garden() {
   const { user } = useAuth()
@@ -151,7 +151,7 @@ export default function Garden() {
   const btn = "h-11 flex-1 items-center justify-center rounded-xl"
 
   return (
-    <View className="flex-1 bg-bg">
+    <View className="flex-1">
       <ScreenHeader
         title="Garden"
         subtitle={`${grownCount} trees grown · ${witheredCount} withered`}
@@ -164,7 +164,7 @@ export default function Garden() {
           <Text className="mb-3 text-muted">{error}</Text>
           <TouchableOpacity
             onPress={load}
-            className="h-11 justify-center rounded-xl border border-line px-6"
+            className="h-11 justify-center rounded-xl border border-line/40 px-6"
           >
             <Text className="font-bold text-ink">Try again</Text>
           </TouchableOpacity>
@@ -195,7 +195,7 @@ export default function Garden() {
             )}
             <TouchableOpacity
               onPress={() => router.push("/shop" as any)}
-              className="absolute right-3 top-3 h-12 flex-row items-center gap-2 rounded-full border border-line bg-card pl-2 pr-4"
+              className="absolute right-3 top-3 h-12 flex-row items-center gap-2 rounded-full border border-line/40 bg-card/60 pl-2 pr-4"
             >
               <ShopIcon size={30} />
               <Text className="font-bold text-ink">Shop</Text>
@@ -203,7 +203,7 @@ export default function Garden() {
             </TouchableOpacity>
           </View>
 
-          <View className="border-t border-line bg-card px-4 py-3">
+          <View className="border-t border-line/40 bg-card/60 px-4 py-3">
             {selected ? (
               <View>
                 <Text className="mb-2 font-bold text-ink">
@@ -224,7 +224,7 @@ export default function Garden() {
                   ) : (
                     <TouchableOpacity
                       onPress={toTray}
-                      className={`${btn} border border-line`}
+                      className={`${btn} border border-line/40`}
                     >
                       <Text className="font-bold text-ink">Send to tray</Text>
                     </TouchableOpacity>
@@ -268,7 +268,7 @@ export default function Garden() {
                         setSelectedId(null)
                         setTrayId(t.id)
                       }}
-                      className="mr-3 items-center rounded-2xl border border-line bg-bg p-2"
+                      className="mr-3 items-center rounded-2xl border border-line/40 bg-bg p-2"
                     >
                       <TreeSprite kind={treeKind(t)} size={52} />
                       <Text className="text-muted">{label(t)}</Text>

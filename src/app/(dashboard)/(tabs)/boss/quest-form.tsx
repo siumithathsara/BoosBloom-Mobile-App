@@ -1,19 +1,19 @@
-import { useEffect, useState } from "react"
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity
-} from "react-native"
-import { useLocalSearchParams, useRouter } from "expo-router"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
 import { useAuth } from "@/hooks/useAuth"
 import { useLoader } from "@/hooks/useLoader"
 import { createQuest, getQuest, updateQuest } from "@/service/quest.service"
 import { questCoins, questXp } from "@/utils/xp"
+import { useLocalSearchParams, useRouter } from "expo-router"
+import { useEffect, useState } from "react"
+import {
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity
+} from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export default function QuestForm() {
   const { bossId, id } = useLocalSearchParams<{ bossId: string; id?: string }>()
@@ -73,7 +73,7 @@ export default function QuestForm() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
@@ -93,7 +93,7 @@ export default function QuestForm() {
 
         <Text className="mb-1 text-ink">Quest name</Text>
         <TextInput
-          className="mb-4 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+          className="mb-4 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
           placeholder="e.g. Build the login screen"
           placeholderTextColor="#94A3B8"
           value={title}
@@ -102,7 +102,7 @@ export default function QuestForm() {
 
         <Text className="mb-1 text-ink">Focus time (minutes)</Text>
         <TextInput
-          className="mb-1 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+          className="mb-1 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
           placeholder="e.g. 60"
           placeholderTextColor="#94A3B8"
           keyboardType="numeric"

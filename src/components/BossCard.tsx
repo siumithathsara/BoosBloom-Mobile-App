@@ -1,6 +1,6 @@
-import { Text, TouchableOpacity, View } from "react-native"
 import { Boss } from "@/types"
 import { dailyTarget, daysLeft, formatMinutes } from "@/utils/xp"
+import { Text, TouchableOpacity, View } from "react-native"
 
 type Props = {
   boss: Boss
@@ -21,8 +21,8 @@ export default function BossCard({ boss, onOpen, onEdit, onDelete }: Props) {
 
   return (
     <View
-      className={`mb-3 rounded-2xl border bg-card p-4 ${
-        defeated ? "border-primary" : "border-line"
+      className={`mb-3 rounded-2xl border bg-card/60 p-4 ${
+        defeated ? "border-primary" : "border-line/40"
       }`}
     >
       <TouchableOpacity onPress={onOpen} activeOpacity={0.7}>
@@ -37,7 +37,7 @@ export default function BossCard({ boss, onOpen, onEdit, onDelete }: Props) {
           </Text>
         )}
 
-        <View className="mt-3 h-2 overflow-hidden rounded-full bg-line">
+        <View className="mt-3 h-2 overflow-hidden rounded-full bg-line/30">
           <View
             className="h-2 rounded-full bg-boss"
             style={{ width: `${defeated ? 0 : pct}%` }}
@@ -61,7 +61,7 @@ export default function BossCard({ boss, onOpen, onEdit, onDelete }: Props) {
         {!defeated && (
           <TouchableOpacity
             onPress={onEdit}
-            className="h-11 flex-1 items-center justify-center rounded-xl border border-line"
+            className="h-11 flex-1 items-center justify-center rounded-xl border border-line/40"
           >
             <Text className="font-bold text-ink">Edit</Text>
           </TouchableOpacity>

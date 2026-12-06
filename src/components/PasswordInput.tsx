@@ -31,7 +31,7 @@ export default function PasswordInput(props: TextInputProps) {
   const [visible, setVisible] = useState(false)
 
   return (
-    <View className="mb-4 flex-row items-center rounded-xl border border-line bg-card px-4">
+    <View className="mb-4 flex-row items-center rounded-xl border border-line/40 bg-card/60 px-4">
       <TextInput
         {...props}
         secureTextEntry={!visible}

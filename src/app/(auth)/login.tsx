@@ -1,3 +1,9 @@
+import Logo from "@/components/Logo"
+import PasswordInput from "@/components/PasswordInput"
+import { useLoader } from "@/hooks/useLoader"
+import { login } from "@/service/auth.service"
+import { authErrorMessage } from "@/utils/authError"
+import { Link } from "expo-router"
 import { useState } from "react"
 import {
     Alert,
@@ -9,12 +15,6 @@ import {
     TouchableOpacity,
     View
 } from "react-native"
-import { Link } from "expo-router"
-import { login } from "@/service/auth.service"
-import { useLoader } from "@/hooks/useLoader"
-import { authErrorMessage } from "@/utils/authError"
-import Logo from "@/components/Logo"
-import PasswordInput from "@/components/PasswordInput"
 
 export default function Login() {
     const [email, setEmail] = useState("")
@@ -38,7 +38,7 @@ export default function Login() {
 
     return (
         <KeyboardAvoidingView
-            className="flex-1 bg-bg"
+            className="flex-1"
             behavior={Platform.OS === "ios" ? "padding" : undefined}
         >
             <ScrollView
@@ -54,7 +54,7 @@ export default function Login() {
 
                 <Text className="mb-1 text-ink">Email</Text>
                 <TextInput
-                    className="mb-4 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+                    className="mb-4 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
                     placeholder="you@example.com"
                     placeholderTextColor="#94A3B8"
                     autoCapitalize="none"

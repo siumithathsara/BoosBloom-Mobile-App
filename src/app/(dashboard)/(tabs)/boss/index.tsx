@@ -1,19 +1,19 @@
-import { useCallback, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Text,
-  TouchableOpacity,
-  View
-} from "react-native"
-import { useFocusEffect, useRouter } from "expo-router"
+import BossCard from "@/components/BossCard"
+import ScreenHeader from "@/components/ScreenHeader"
 import { useAuth } from "@/hooks/useAuth"
 import { deleteBoss, getBosses } from "@/service/boss.service"
-import { Boss } from "@/types"
-import ScreenHeader from "@/components/ScreenHeader"
-import BossCard from "@/components/BossCard"
 import { cancelBossReminders } from "@/service/notify.service"
+import { Boss } from "@/types"
+import { useFocusEffect, useRouter } from "expo-router"
+import { useCallback, useState } from "react"
+import {
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Text,
+    TouchableOpacity,
+    View
+} from "react-native"
 
 export default function BossList() {
   const { user } = useAuth()
@@ -62,7 +62,7 @@ export default function BossList() {
   }
 
   return (
-    <View className="flex-1 bg-bg">
+    <View className="flex-1">
       <ScreenHeader
         title="Bosses"
         subtitle="Every deadline is a boss. Study to defeat it."
@@ -84,7 +84,7 @@ export default function BossList() {
           <Text className="mb-3 text-muted">{error}</Text>
           <TouchableOpacity
             onPress={load}
-            className="h-11 justify-center rounded-xl border border-line px-6"
+            className="h-11 justify-center rounded-xl border border-line/40 px-6"
           >
             <Text className="font-bold text-ink">Try again</Text>
           </TouchableOpacity>

@@ -1,3 +1,11 @@
+import Avatar from "@/components/Avatar"
+import ShopIcon from "@/components/ShopIcon"
+import { useAuth } from "@/hooks/useAuth"
+import { useGame } from "@/hooks/useGame"
+import { useMenu } from "@/hooks/useMenu"
+import { logout } from "@/service/auth.service"
+import { levelTitle } from "@/utils/xp"
+import { useRouter } from "expo-router"
 import { useEffect } from "react"
 import {
     Alert,
@@ -13,16 +21,8 @@ import Animated, {
     useSharedValue,
     withTiming
 } from "react-native-reanimated"
-import { useRouter } from "expo-router"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 import Svg, { Circle, Path } from "react-native-svg"
-import { useAuth } from "@/hooks/useAuth"
-import { useGame } from "@/hooks/useGame"
-import { useMenu } from "@/hooks/useMenu"
-import { logout } from "@/service/auth.service"
-import { levelTitle } from "@/utils/xp"
-import ShopIcon from "@/components/ShopIcon"
-import Avatar from "@/components/Avatar"
 
 const UserIcon = ({ color }: { color: string }) => (
     <Svg width={26} height={26} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -138,7 +138,7 @@ export default function SideMenu() {
             </Animated.View>
 
             <Animated.View
-                className="border-r border-line bg-card"
+                       className="border-r border-line/40 bg-solid"
                 style={[
                     {
                         position: "absolute",
@@ -152,7 +152,7 @@ export default function SideMenu() {
                     panelStyle
                 ]}
             >
-                <View className="border-b border-line px-5 pb-5">
+                <View className="border-b border-line/40 px-5 pb-5">
                     <Avatar name={name} photo={profile?.photo} size={64} />
                     <Text className="mt-3 text-xl font-bold text-ink">{name}</Text>
                     <Text className="text-muted">{user?.email}</Text>
@@ -176,7 +176,7 @@ export default function SideMenu() {
                     />
                 </View>
 
-                <View className="border-t border-line px-3 pt-3">
+                <View className="border-t border-line/40 px-3 pt-3">
                     <Row
                         icon={<OutIcon color="#F43F5E" />}
                         label="Sign out"

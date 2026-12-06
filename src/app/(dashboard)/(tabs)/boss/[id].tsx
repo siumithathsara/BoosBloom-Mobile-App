@@ -1,20 +1,20 @@
-import { useCallback, useState } from "react"
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Text,
-  TouchableOpacity,
-  View
-} from "react-native"
-import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import QuestItem from "@/components/QuestItem"
 import { useAuth } from "@/hooks/useAuth"
 import { getBoss } from "@/service/boss.service"
 import { deleteQuest, getQuests } from "@/service/quest.service"
 import { Boss, Quest } from "@/types"
 import { dailyTarget, daysLeft, formatMinutes } from "@/utils/xp"
-import QuestItem from "@/components/QuestItem"
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router"
+import { useCallback, useState } from "react"
+import {
+    ActivityIndicator,
+    Alert,
+    FlatList,
+    Text,
+    TouchableOpacity,
+    View
+} from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 export default function BossDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -88,7 +88,7 @@ export default function BossDetail() {
         </Text>
       )}
 
-      <View className="mt-3 h-2 overflow-hidden rounded-full bg-line">
+      <View className="mt-3 h-2 overflow-hidden rounded-full bg-line/30">
         <View
           className="h-2 rounded-full bg-boss"
           style={{
@@ -131,7 +131,7 @@ export default function BossDetail() {
   ) : null
 
   return (
-    <View className="flex-1 bg-bg px-5" style={{ paddingTop: insets.top + 12 }}>
+    <View className="flex-1 px-5" style={{ paddingTop: insets.top + 12 }}>
       <TouchableOpacity
         onPress={() => router.back()}
         className="mb-2 h-11 justify-center self-start"
@@ -146,7 +146,7 @@ export default function BossDetail() {
           <Text className="mb-3 text-muted">{error || "Boss not found."}</Text>
           <TouchableOpacity
             onPress={load}
-            className="h-11 justify-center rounded-xl border border-line px-6"
+            className="h-11 justify-center rounded-xl border border-line/40 px-6"
           >
             <Text className="font-bold text-ink">Try again</Text>
           </TouchableOpacity>

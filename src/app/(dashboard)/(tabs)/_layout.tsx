@@ -11,9 +11,10 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: "transparent" },
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
-        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line }
+        tabBarStyle: { backgroundColor: c.tab, borderTopColor: c.line }
       }}
     >
       <Tabs.Screen

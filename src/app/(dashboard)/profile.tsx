@@ -1,40 +1,40 @@
-import { useEffect, useState } from "react"
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  ScrollView,
-  Switch,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from "react-native"
-import { useRouter } from "expo-router"
-import { useColorScheme } from "nativewind"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import AsyncStorage from "@react-native-async-storage/async-storage"
+import Avatar from "@/components/Avatar"
+import { isDemoMode, setDemoMode } from "@/constants/config"
+import { GARDEN_LEVELS, levelOf } from "@/constants/garden"
 import { useAuth } from "@/hooks/useAuth"
 import { useGame } from "@/hooks/useGame"
 import { useLoader } from "@/hooks/useLoader"
 import { logout } from "@/service/auth.service"
+import {
+    getDailyReminder,
+    sendTestNotification,
+    setDailyReminder
+} from "@/service/notify.service"
 import { saveName, savePhoto } from "@/service/user.service"
 import { pickPhoto } from "@/utils/photo"
-import { GARDEN_LEVELS, levelOf } from "@/constants/garden"
 import {
-  currentStreak,
-  formatMinutes,
-  levelTitle,
-  xpForNextLevel
+    currentStreak,
+    formatMinutes,
+    levelTitle,
+    xpForNextLevel
 } from "@/utils/xp"
-import Avatar from "@/components/Avatar"
+import AsyncStorage from "@react-native-async-storage/async-storage"
+import { useRouter } from "expo-router"
+import { useColorScheme } from "nativewind"
+import { useEffect, useState } from "react"
 import {
-  getDailyReminder,
-  sendTestNotification,
-  setDailyReminder
-} from "@/service/notify.service"
-import { isDemoMode, setDemoMode } from "@/constants/config"
+    Alert,
+    KeyboardAvoidingView,
+    Linking,
+    Platform,
+    ScrollView,
+    Switch,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 type Pref = "light" | "dark" | "system"
 
@@ -45,7 +45,7 @@ const themeOptions: { label: string; value: Pref }[] = [
 ]
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <View className="mb-3 w-[48%] rounded-2xl border border-line bg-card p-4">
+  <View className="mb-3 w-[48%] rounded-2xl border border-line/40 bg-card/60 p-4">
     <Text className="text-muted">{label}</Text>
     <Text className="mt-1 text-xl font-bold text-ink">{value}</Text>
   </View>
@@ -167,7 +167,7 @@ export default function Profile() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
@@ -206,7 +206,7 @@ export default function Profile() {
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => choosePhoto("gallery")}
-              className="h-11 justify-center rounded-xl border border-line bg-card px-5"
+              className="h-11 justify-center rounded-xl border border-line/40 bg-card/60 px-5"
             >
               <Text className="font-bold text-ink">Gallery</Text>
             </TouchableOpacity>
@@ -225,7 +225,7 @@ export default function Profile() {
         <Text className="mb-1 mt-8 text-ink">Display name</Text>
         <View className="flex-row gap-2">
           <TextInput
-            className="flex-1 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+            className="flex-1 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
             placeholder="Your name"
             placeholderTextColor="#94A3B8"
             value={name}
@@ -234,7 +234,7 @@ export default function Profile() {
           <TouchableOpacity
             disabled={!canSave}
             onPress={handleSaveName}
-            className={`h-12 min-w-[76px] items-center justify-center rounded-xl px-4 ${canSave ? "bg-primary" : "bg-line"
+            className={`h-12 min-w-[76px] items-center justify-center rounded-xl px-4 ${canSave ? "bg-primary" : "bg-line/30"
               }`}
           >
             <Text className={canSave ? "font-bold text-white" : "font-bold text-muted"}>
@@ -273,7 +273,7 @@ export default function Profile() {
 
         {/* Reminders */}
         <Text className="mb-2 mt-5 text-lg font-bold text-ink">Reminders</Text>
-        <View className="rounded-2xl border border-line bg-card p-4">
+        <View className="rounded-2xl border border-line/40 bg-card/60 p-4">
           <View className="flex-row items-center justify-between">
             <View className="mr-3 flex-1">
               <Text className="font-bold text-ink">Daily study reminder</Text>
@@ -291,7 +291,7 @@ export default function Profile() {
           </Text>
           <TouchableOpacity
             onPress={handleTest}
-            className="mt-3 h-11 items-center justify-center rounded-xl border border-line"
+            className="mt-3 h-11 items-center justify-center rounded-xl border border-line/40"
           >
             <Text className="font-bold text-ink">Send a test reminder</Text>
           </TouchableOpacity>
@@ -299,7 +299,7 @@ export default function Profile() {
 
         {/* Demo mode */}
         <Text className="mb-2 mt-5 text-lg font-bold text-ink">Demo mode</Text>
-        <View className="rounded-2xl border border-line bg-card p-4">
+        <View className="rounded-2xl border border-line/40 bg-card/60 p-4">
           <View className="flex-row items-center justify-between">
             <View className="mr-3 flex-1">
               <Text className="font-bold text-ink">Fast focus timer</Text>
@@ -326,7 +326,7 @@ export default function Profile() {
             <TouchableOpacity
               key={o.value}
               onPress={() => chooseTheme(o.value)}
-              className={`h-11 flex-1 items-center justify-center rounded-xl border ${pref === o.value ? "border-primary bg-primary" : "border-line bg-card"
+              className={`h-11 flex-1 items-center justify-center rounded-xl border ${pref === o.value ? "border-primary bg-primary" : "border-line/40 bg-card/60"
                 }`}
             >
               <Text

@@ -1,20 +1,20 @@
-import { useState } from "react"
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View
-} from "react-native"
-import { Link } from "expo-router"
-import { register } from "@/service/auth.service"
-import { useLoader } from "@/hooks/useLoader"
-import { authErrorMessage } from "@/utils/authError"
 import Logo from "@/components/Logo"
 import PasswordInput from "@/components/PasswordInput"
+import { useLoader } from "@/hooks/useLoader"
+import { register } from "@/service/auth.service"
+import { authErrorMessage } from "@/utils/authError"
+import { Link } from "expo-router"
+import { useState } from "react"
+import {
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View
+} from "react-native"
 
 export default function Register() {
   const [name, setName] = useState("")
@@ -42,11 +42,11 @@ export default function Register() {
     }
   }
 
-  const input = "mb-4 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+  const input = "mb-4 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView

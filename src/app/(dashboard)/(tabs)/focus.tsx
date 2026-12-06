@@ -1,3 +1,24 @@
+import ScreenHeader from "@/components/ScreenHeader"
+import Tree, { TreeKind } from "@/components/Tree"
+import {
+  LEAVE_GRACE_SECONDS,
+  isDemoMode,
+  secondsPerMinute
+} from "@/constants/config"
+import { useAuth } from "@/hooks/useAuth"
+import { getBosses } from "@/service/boss.service"
+import {
+  FocusResult,
+  completeQuest,
+  failSession
+} from "@/service/game.service"
+import { cancelBossReminders } from "@/service/notify.service"
+import { getOpenQuests } from "@/service/quest.service"
+import { Quest } from "@/types"
+import { formatMinutes, questXp } from "@/utils/xp"
+import * as Haptics from "expo-haptics"
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake"
+import { useFocusEffect, useRouter } from "expo-router"
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   ActivityIndicator,
@@ -8,27 +29,6 @@ import {
   TouchableOpacity,
   View
 } from "react-native"
-import { useFocusEffect, useRouter } from "expo-router"
-import * as Haptics from "expo-haptics"
-import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake"
-import { useAuth } from "@/hooks/useAuth"
-import { getBosses } from "@/service/boss.service"
-import { getOpenQuests } from "@/service/quest.service"
-import {
-  FocusResult,
-  completeQuest,
-  failSession
-} from "@/service/game.service"
-import { Quest } from "@/types"
-import {
-  LEAVE_GRACE_SECONDS,
-  isDemoMode,
-  secondsPerMinute
-} from "@/constants/config"
-import { formatMinutes, questXp } from "@/utils/xp"
-import ScreenHeader from "@/components/ScreenHeader"
-import Tree, { TreeKind } from "@/components/Tree"
-import { cancelBossReminders } from "@/service/notify.service"
 
 type Item = Quest & { bossTitle: string }
 type Phase = "idle" | "running" | "done" | "failed"
@@ -180,7 +180,7 @@ export default function Focus() {
   const progress = Math.min(1 - remaining / total, 1)
 
   return (
-    <View className="flex-1 bg-bg">
+    <View className="flex-1">
       <ScreenHeader
         title="Focus"
         subtitle={
@@ -201,7 +201,7 @@ export default function Focus() {
               </Text>
               <TouchableOpacity
                 onPress={() => router.push("/boss" as any)}
-                className="h-11 justify-center rounded-xl border border-line px-6"
+                className="h-11 justify-center rounded-xl border border-line/40 px-6"
               >
                 <Text className="font-bold text-ink">Go to Bosses</Text>
               </TouchableOpacity>
@@ -212,7 +212,7 @@ export default function Focus() {
               {items.map((q) => (
                 <View
                   key={q.id}
-                  className="mb-3 rounded-2xl border border-line bg-card p-4"
+                  className="mb-3 rounded-2xl border border-line/40 bg-card/60 p-4"
                 >
                   <Text className="text-base font-bold text-ink">{q.title}</Text>
                   <Text className="text-muted">
@@ -240,7 +240,7 @@ export default function Focus() {
             <Text className="my-4 text-6xl font-bold text-ink">
               {clock(remaining)}
             </Text>
-            <View className="h-2 w-full overflow-hidden rounded-full bg-line">
+            <View className="h-2 w-full overflow-hidden rounded-full bg-line/30">
               <View
                 className="h-2 rounded-full bg-primary"
                 style={{ width: `${Math.round(progress * 100)}%` }}
@@ -268,7 +268,7 @@ export default function Focus() {
             <Text className="mt-4 text-3xl font-bold text-primary">
               Quest complete!
             </Text>
-            <View className="mt-4 w-full rounded-2xl border border-line bg-card p-4">
+            <View className="mt-4 w-full rounded-2xl border border-line/40 bg-card/60 p-4">
               <Text className="text-lg font-bold text-xp">+{result.xp} XP</Text>
               <Text className="text-lg font-bold text-gold">
                 +{result.coins} coins

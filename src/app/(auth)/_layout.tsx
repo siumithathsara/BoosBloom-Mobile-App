@@ -7,5 +7,12 @@ export default function AuthLayout() {
   if (initializing) return null
   if (user) return <Redirect href="/home" />
 
-  return <Stack screenOptions={{ headerShown: false }} />
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: "transparent" }
+      }}
+    />
+  )
 }

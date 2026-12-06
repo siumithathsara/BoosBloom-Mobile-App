@@ -1,17 +1,17 @@
+import { useLoader } from "@/hooks/useLoader"
+import { resetPassword } from "@/service/auth.service"
+import { authErrorMessage } from "@/utils/authError"
+import { useRouter } from "expo-router"
 import { useState } from "react"
 import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity
+    Alert,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    Text,
+    TextInput,
+    TouchableOpacity
 } from "react-native"
-import { useRouter } from "expo-router"
-import { resetPassword } from "@/service/auth.service"
-import { useLoader } from "@/hooks/useLoader"
-import { authErrorMessage } from "@/utils/authError"
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("")
@@ -40,7 +40,7 @@ export default function ForgotPassword() {
 
   return (
     <KeyboardAvoidingView
-      className="flex-1 bg-bg"
+      className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
@@ -54,7 +54,7 @@ export default function ForgotPassword() {
 
         <Text className="mb-1 text-ink">Email</Text>
         <TextInput
-          className="mb-6 rounded-xl border border-line bg-card px-4 py-3 text-ink"
+          className="mb-6 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
           placeholder="you@example.com"
           placeholderTextColor="#94A3B8"
           autoCapitalize="none"
