@@ -9,7 +9,7 @@ export default function DashboardLayout() {
   const { user, initializing } = useAuth()
 
   if (initializing) return null
-  if (!user) return <Redirect href="/login" />
+  if (!user) return <Redirect href="/welcome" />
 
   return (
     <MenuProvider>

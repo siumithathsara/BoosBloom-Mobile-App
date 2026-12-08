@@ -7,11 +7,11 @@ export default function Index() {
 
   if (initializing) {
     return (
-      <View className="flex-1 items-center justify-center bg-bg">
+      <View className="flex-1 items-center justify-center">
         <ActivityIndicator size="large" color="#10B981" />
       </View>
     )
   }
 
-  return <Redirect href={user ? "/home" : "/login"} />
+  return <Redirect href={user ? "/home" : "/welcome"} />
 }
