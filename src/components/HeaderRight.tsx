@@ -5,7 +5,9 @@ import AvatarButton from "@/components/AvatarButton"
 export default function HeaderRight() {
   return (
     <View className="flex-row items-center">
-      <BellButton />
+      <View style={{ marginRight: 18 }}>
+        <BellButton />
+      </View>
       <AvatarButton />
     </View>
   )
