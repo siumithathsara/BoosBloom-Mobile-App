@@ -199,7 +199,6 @@ export default function Garden() {
             >
               <ShopIcon size={30} />
               <Text className="font-bold text-ink">Shop</Text>
-              <Text className="font-bold text-gold">{profile?.coins ?? 0}</Text>
             </TouchableOpacity>
           </View>
 

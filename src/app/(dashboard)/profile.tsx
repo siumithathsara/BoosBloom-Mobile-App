@@ -1,40 +1,40 @@
-import Avatar from "@/components/Avatar"
-import { isDemoMode, setDemoMode } from "@/constants/config"
-import { GARDEN_LEVELS, levelOf } from "@/constants/garden"
+import { useEffect, useState } from "react"
+import {
+  Alert,
+  KeyboardAvoidingView,
+  Linking,
+  Platform,
+  ScrollView,
+  Switch,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View
+} from "react-native"
+import { useRouter } from "expo-router"
+import { useColorScheme } from "nativewind"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import AsyncStorage from "@react-native-async-storage/async-storage"
+import Svg, { Circle, Path } from "react-native-svg"
 import { useAuth } from "@/hooks/useAuth"
 import { useGame } from "@/hooks/useGame"
 import { useLoader } from "@/hooks/useLoader"
 import { logout } from "@/service/auth.service"
-import {
-    getDailyReminder,
-    sendTestNotification,
-    setDailyReminder
-} from "@/service/notify.service"
 import { saveName, savePhoto } from "@/service/user.service"
+import {
+  getDailyReminder,
+  sendTestNotification,
+  setDailyReminder
+} from "@/service/notify.service"
 import { pickPhoto } from "@/utils/photo"
+import { GARDEN_LEVELS, levelOf } from "@/constants/garden"
 import {
-    currentStreak,
-    formatMinutes,
-    levelTitle,
-    xpForNextLevel
+  currentStreak,
+  formatMinutes,
+  levelTitle,
+  xpForNextLevel
 } from "@/utils/xp"
-import AsyncStorage from "@react-native-async-storage/async-storage"
-import { useRouter } from "expo-router"
-import { useColorScheme } from "nativewind"
-import { useEffect, useState } from "react"
-import {
-    Alert,
-    KeyboardAvoidingView,
-    Linking,
-    Platform,
-    ScrollView,
-    Switch,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View
-} from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import Avatar from "@/components/Avatar"
 
 type Pref = "light" | "dark" | "system"
 
@@ -44,11 +44,29 @@ const themeOptions: { label: string; value: Pref }[] = [
   { label: "System", value: "system" }
 ]
 
-const Stat = ({ label, value }: { label: string; value: string }) => (
-  <View className="mb-3 w-[48%] rounded-2xl border border-line/40 bg-card/60 p-4">
-    <Text className="text-muted">{label}</Text>
-    <Text className="mt-1 text-xl font-bold text-ink">{value}</Text>
+const Tile = ({
+  label,
+  value,
+  color
+}: {
+  label: string
+  value: string
+  color: string
+}) => (
+  <View className="flex-1 rounded-2xl border border-line/40 bg-card/60 px-3 py-3">
+    <Text className={`text-lg font-bold ${color}`} numberOfLines={1}>
+      {value}
+    </Text>
+    <Text className="text-muted" numberOfLines={1}>
+      {label}
+    </Text>
   </View>
+)
+
+const Section = ({ title }: { title: string }) => (
+  <Text className="mb-2 mt-6 text-xs font-bold uppercase tracking-widest text-muted">
+    {title}
+  </Text>
 )
 
 export default function Profile() {
@@ -57,12 +75,12 @@ export default function Profile() {
   const { showLoader, hideLoader } = useLoader()
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { setColorScheme } = useColorScheme()
+  const { colorScheme, setColorScheme } = useColorScheme()
+  const icon = colorScheme === "dark" ? "#F1F8F4" : "#12301F"
 
   const [name, setName] = useState("")
   const [pref, setPref] = useState<Pref>("system")
   const [daily, setDaily] = useState(false)
-  const [demo, setDemo] = useState(isDemoMode())
 
   useEffect(() => {
     if (profile) setName(profile.name)
@@ -73,9 +91,14 @@ export default function Profile() {
       .then((v) => {
         if (v === "light" || v === "dark" || v === "system") setPref(v)
       })
-      .catch(() => { })
+      .catch(() => {})
   }, [])
 
+  useEffect(() => {
+    getDailyReminder().then(setDaily)
+  }, [])
+
+  // ---------- Photo ----------
   const choosePhoto = async (source: "camera" | "gallery") => {
     if (!user) return
     try {
@@ -101,6 +124,31 @@ export default function Profile() {
     }
   }
 
+  const photoMenu = () => {
+    const camera = { text: "Camera", onPress: () => choosePhoto("camera") }
+    const gallery = { text: "Gallery", onPress: () => choosePhoto("gallery") }
+    if (profile?.photo) {
+      Alert.alert(
+        "Profile photo",
+        undefined,
+        [
+          camera,
+          gallery,
+          { text: "Remove", style: "destructive", onPress: removePhoto }
+        ],
+        { cancelable: true }
+      )
+    } else {
+      Alert.alert(
+        "Profile photo",
+        undefined,
+        [{ text: "Cancel", style: "cancel" }, camera, gallery],
+        { cancelable: true }
+      )
+    }
+  }
+
+  // ---------- Name ----------
   const trimmed = name.trim()
   const canSave = trimmed.length > 0 && trimmed !== profile?.name
 
@@ -120,17 +168,16 @@ export default function Profile() {
     }
   }
 
+  // ---------- Theme ----------
   const chooseTheme = async (v: Pref) => {
     setPref(v)
     setColorScheme(v)
     try {
       await AsyncStorage.setItem("theme", v)
-      useEffect(() => {
-        getDailyReminder().then(setDaily)
-      }, [])
-    } catch { }
+    } catch {}
   }
 
+  // ---------- Reminders ----------
   const openSettingsAlert = () =>
     Alert.alert(
       "Notifications are off",
@@ -165,116 +212,164 @@ export default function Profile() {
       { text: "Sign out", style: "destructive", onPress: () => logout() }
     ])
 
+  const needed = profile ? xpForNextLevel(profile.level) : 1
+  const pct = profile ? Math.min(Math.round((profile.xp / needed) * 100), 100) : 0
+
   return (
     <KeyboardAvoidingView
       className="flex-1"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          paddingHorizontal: 20,
-          paddingTop: insets.top + 12,
-          paddingBottom: 40
-        }}
+      {/* ස්ථාවර header */}
+      <View
+        className="flex-row items-center px-5 pb-2"
+        style={{ paddingTop: insets.top + 12 }}
       >
         <TouchableOpacity
           onPress={() => router.back()}
-          className="mb-2 h-11 justify-center self-start"
+          accessibilityLabel="Back"
+          className="h-11 w-11 items-center justify-center rounded-full border border-line/40 bg-card/60"
         >
-          <Text className="font-bold text-primary">← Back</Text>
+          <Svg
+            width={22}
+            height={22}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke={icon}
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <Path d="M15 18l-6-6 6-6" />
+          </Svg>
         </TouchableOpacity>
+        <Text className="ml-4 text-2xl font-bold text-ink">Profile</Text>
+      </View>
 
-        {/* Photo */}
-        <View className="items-center">
-          <Avatar
-            name={profile?.name ?? user?.displayName}
-            photo={profile?.photo}
-            size={110}
-          />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 40 }}
+      >
+        {/* Hero */}
+        <View className="mt-2 items-center rounded-3xl border border-line/40 bg-card/60 px-5 pb-5 pt-6">
+          <View>
+            <View className="rounded-full border-2 border-primary p-1">
+              <Avatar
+                name={profile?.name ?? user?.displayName}
+                photo={profile?.photo}
+                size={104}
+              />
+            </View>
+            <TouchableOpacity
+              onPress={photoMenu}
+              accessibilityLabel="Change photo"
+              className="absolute bottom-0 right-0 h-10 w-10 items-center justify-center rounded-full border-2 border-bg bg-primary"
+            >
+              <Svg
+                width={20}
+                height={20}
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <Path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <Circle cx={12} cy={13} r={4} />
+              </Svg>
+            </TouchableOpacity>
+          </View>
+
           <Text className="mt-3 text-2xl font-bold text-ink">
             {profile?.name ?? user?.displayName}
           </Text>
           <Text className="text-muted">{user?.email}</Text>
 
-          <View className="mt-4 flex-row gap-2">
-            <TouchableOpacity
-              onPress={() => choosePhoto("camera")}
-              className="h-11 justify-center rounded-xl bg-primary px-5"
-            >
-              <Text className="font-bold text-white">Camera</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => choosePhoto("gallery")}
-              className="h-11 justify-center rounded-xl border border-line/40 bg-card/60 px-5"
-            >
-              <Text className="font-bold text-ink">Gallery</Text>
-            </TouchableOpacity>
-            {profile?.photo && (
-              <TouchableOpacity
-                onPress={removePhoto}
-                className="h-11 justify-center rounded-xl border border-boss px-4"
-              >
-                <Text className="font-bold text-boss">Remove</Text>
-              </TouchableOpacity>
-            )}
-          </View>
-        </View>
-
-        {/* Name */}
-        <Text className="mb-1 mt-8 text-ink">Display name</Text>
-        <View className="flex-row gap-2">
-          <TextInput
-            className="flex-1 rounded-xl border border-line/40 bg-card/60 px-4 py-3 text-ink"
-            placeholder="Your name"
-            placeholderTextColor="#94A3B8"
-            value={name}
-            onChangeText={setName}
-          />
-          <TouchableOpacity
-            disabled={!canSave}
-            onPress={handleSaveName}
-            className={`h-12 min-w-[76px] items-center justify-center rounded-xl px-4 ${canSave ? "bg-primary" : "bg-line/30"
-              }`}
-          >
-            <Text className={canSave ? "font-bold text-white" : "font-bold text-muted"}>
-              Save
-            </Text>
-          </TouchableOpacity>
+          {profile && (
+            <>
+              <View className="mt-3 rounded-full bg-xp/20 px-4 py-1">
+                <Text className="font-bold text-xp">
+                  Level {profile.level} · {levelTitle(profile.level)}
+                </Text>
+              </View>
+              <View className="mt-4 h-2 w-full overflow-hidden rounded-full bg-line/30">
+                <View
+                  className="h-2 rounded-full bg-xp"
+                  style={{ width: `${pct}%` }}
+                />
+              </View>
+              <Text className="mt-1 text-muted">
+                {profile.xp} / {needed} XP
+              </Text>
+            </>
+          )}
         </View>
 
         {/* Stats */}
         {profile && (
           <>
-            <Text className="mb-2 mt-8 text-lg font-bold text-ink">Your stats</Text>
-            <View className="flex-row flex-wrap justify-between">
-              <Stat
-                label="Level"
-                value={`${profile.level} · ${levelTitle(profile.level)}`}
-              />
-              <Stat
-                label="XP"
-                value={`${profile.xp} / ${xpForNextLevel(profile.level)}`}
-              />
-              <Stat label="Coins" value={String(profile.coins)} />
-              <Stat
+            <Section title="Your journey" />
+            <View className="flex-row" style={{ gap: 10 }}>
+              <Tile label="Coins" value={String(profile.coins)} color="text-gold" />
+              <Tile
                 label="Streak"
                 value={`${currentStreak(profile.lastActiveDate, profile.streak)} days`}
+                color="text-gold"
               />
-              <Stat label="Bosses defeated" value={String(profile.bossesDefeated)} />
-              <Stat label="Focus time" value={formatMinutes(profile.focusMinutes)} />
-              <Stat
+              <Tile
+                label="Bosses"
+                value={String(profile.bossesDefeated)}
+                color="text-boss"
+              />
+            </View>
+            <View className="mt-2.5 flex-row" style={{ gap: 10 }}>
+              <Tile
+                label="Focus time"
+                value={formatMinutes(profile.focusMinutes)}
+                color="text-primary"
+              />
+              <Tile
                 label="Garden"
                 value={GARDEN_LEVELS[levelOf(profile.gardenLevel) - 1].name}
+                color="text-primary"
               />
             </View>
           </>
         )}
 
-        {/* Reminders */}
-        <Text className="mb-2 mt-5 text-lg font-bold text-ink">Reminders</Text>
+        {/* Account */}
+        <Section title="Account" />
         <View className="rounded-2xl border border-line/40 bg-card/60 p-4">
-          <View className="flex-row items-center justify-between">
+          <Text className="mb-1 text-muted">Display name</Text>
+          <View className="flex-row items-center" style={{ gap: 8 }}>
+            <TextInput
+              className="h-11 flex-1 rounded-xl border border-line/40 px-3 text-ink"
+              placeholder="Your name"
+              placeholderTextColor="#94A3B8"
+              value={name}
+              onChangeText={setName}
+            />
+            <TouchableOpacity
+              disabled={!canSave}
+              onPress={handleSaveName}
+              className={`h-11 items-center justify-center rounded-xl px-5 ${
+                canSave ? "bg-primary" : "bg-line/30"
+              }`}
+            >
+              <Text
+                className={canSave ? "font-bold text-white" : "font-bold text-muted"}
+              >
+                Save
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Preferences */}
+        <Section title="Preferences" />
+        <View className="rounded-2xl border border-line/40 bg-card/60 px-4">
+          <View className="flex-row items-center justify-between py-3">
             <View className="mr-3 flex-1">
               <Text className="font-bold text-ink">Daily study reminder</Text>
               <Text className="text-muted">Every day at 7:00 PM</Text>
@@ -285,66 +380,50 @@ export default function Profile() {
               trackColor={{ true: "#10B981" }}
             />
           </View>
-          <Text className="mt-3 text-muted">
-            Boss deadline reminders are sent automatically the day before and on
-            the due date.
-          </Text>
+
+          <View className="h-px bg-line/30" />
+
           <TouchableOpacity
             onPress={handleTest}
-            className="mt-3 h-11 items-center justify-center rounded-xl border border-line/40"
+            className="flex-row items-center justify-between py-3"
           >
             <Text className="font-bold text-ink">Send a test reminder</Text>
+            <Text className="text-lg text-muted">›</Text>
           </TouchableOpacity>
-        </View>
 
-        {/* Demo mode */}
-        <Text className="mb-2 mt-5 text-lg font-bold text-ink">Demo mode</Text>
-        <View className="rounded-2xl border border-line/40 bg-card/60 p-4">
-          <View className="flex-row items-center justify-between">
-            <View className="mr-3 flex-1">
-              <Text className="font-bold text-ink">Fast focus timer</Text>
-              <Text className="text-muted">
-                1 minute counts as 1 second, for demos. Turns off when you
-                close the app.
-              </Text>
+          <View className="h-px bg-line/30" />
+
+          <View className="py-3">
+            <Text className="mb-2 font-bold text-ink">Theme</Text>
+            <View className="flex-row rounded-xl border border-line/40 p-1">
+              {themeOptions.map((o) => (
+                <TouchableOpacity
+                  key={o.value}
+                  onPress={() => chooseTheme(o.value)}
+                  className={`h-10 flex-1 items-center justify-center rounded-lg ${
+                    pref === o.value ? "bg-primary" : ""
+                  }`}
+                >
+                  <Text
+                    className={
+                      pref === o.value
+                        ? "font-bold text-white"
+                        : "font-bold text-ink"
+                    }
+                  >
+                    {o.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
             </View>
-            <Switch
-              value={demo}
-              onValueChange={(v) => {
-                setDemo(v)
-                setDemoMode(v)
-              }}
-              trackColor={{ true: "#10B981" }}
-            />
           </View>
-        </View>
-
-        {/* Theme */}
-        <Text className="mb-2 mt-5 text-lg font-bold text-ink">Theme</Text>
-        <View className="flex-row gap-2">
-          {themeOptions.map((o) => (
-            <TouchableOpacity
-              key={o.value}
-              onPress={() => chooseTheme(o.value)}
-              className={`h-11 flex-1 items-center justify-center rounded-xl border ${pref === o.value ? "border-primary bg-primary" : "border-line/40 bg-card/60"
-                }`}
-            >
-              <Text
-                className={
-                  pref === o.value ? "font-bold text-white" : "font-bold text-ink"
-                }
-              >
-                {o.label}
-              </Text>
-            </TouchableOpacity>
-          ))}
         </View>
 
         <TouchableOpacity
           onPress={handleLogout}
-          className="mt-8 items-center rounded-xl bg-boss py-4"
+          className="mt-6 h-12 items-center justify-center rounded-2xl border border-boss/60"
         >
-          <Text className="font-bold text-white">Sign out</Text>
+          <Text className="font-bold text-boss">Sign out</Text>
         </TouchableOpacity>
       </ScrollView>
     </KeyboardAvoidingView>
