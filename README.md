@@ -9,7 +9,7 @@ BossBloom is a cross-platform mobile app (React Native + Expo) that turns a stud
 
 | | |
 |---|---|
-| **APK download** | `<PASTE YOUR GOOGLE DRIVE / RELEASE LINK HERE>` |
+| **APK download** | `https://drive.google.com/file/d/1oiVcvpy3oss9PthupDbyuJWCBzhHdXws/view?usp=sharing` |
 | **Built from commit / tag** | `<v1.0 or commit hash>` |
 | **Backend** | Firebase Authentication + Cloud Firestore |
 
